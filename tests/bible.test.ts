@@ -16,7 +16,7 @@ describe('Bible translations', () => {
 
   it('links to BibleGateway in the same translation when it has it', () => {
     expect(gatewayLink('John 3:16', 'web')).toContain('version=WEB');
-    expect(gatewayLink('John 3:16', 'swahili')).toContain('version=KJV');
+    expect(gatewayLink('John 3:16', 'tagalog')).toContain('version=KJV');
   });
 });
 

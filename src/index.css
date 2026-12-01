@@ -2121,3 +2121,83 @@ a.user-name:hover {
   outline: 0;
   border-color: var(--accent);
 }
+
+/* Bible reader */
+.bible-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 16px 12px;
+}
+.bible-controls .bible-picker {
+  flex: 1 1 140px;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.bible-controls .bible-picker select {
+  flex: 0 0 auto;
+}
+.bible-controls .bible-chapter {
+  flex: 0 0 92px;
+}
+.bible-controls select {
+  width: 100%;
+}
+.bible-reader {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+.bible-title {
+  margin: 0 0 18px;
+  font: 500 34px/1.1 var(--serif);
+  letter-spacing: -0.01em;
+}
+.bible-text {
+  font: 400 19px/1.75 var(--serif);
+  color: var(--fg);
+}
+.bible-num {
+  margin-right: 3px;
+  font: 600 11px var(--sans);
+  color: var(--accent);
+  vertical-align: super;
+  line-height: 0;
+}
+.bible-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bible-loading .skeleton-line {
+  display: block;
+  height: 16px;
+  border-radius: 6px;
+  background: var(--bg2);
+}
+.bible-loading .skeleton-line:nth-child(3n) {
+  width: 70%;
+}
+.bible-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--mut);
+}
+.bible-error p {
+  margin: 0;
+}
+.bible-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 32px;
+}
+.bible-source {
+  margin: 24px 0 0;
+  text-align: center;
+}

@@ -8,7 +8,7 @@ import type { ThemeChoice } from '../types';
 import { Avatar, TraditionTag } from './Avatar';
 import { Composer } from './Composer';
 import { FollowButton } from './FollowButton';
-import { BellIcon, CirclesIcon, HomeIcon, JournalIcon, Logo, LogoutIcon, MoonIcon, SearchIcon, SunIcon, UserIcon } from './Icons';
+import { BellIcon, BibleIcon, CirclesIcon, HomeIcon, JournalIcon, Logo, LogoutIcon, MoonIcon, SearchIcon, SunIcon, UserIcon } from './Icons';
 import { Modal } from './Modal';
 
 export function Wordmark() {
@@ -31,6 +31,7 @@ export function Layout({ children, active }: { children: ReactNode; active: stri
 
   const nav = [
     { key: 'home', label: 'Home', href: '#/home', Icon: HomeIcon },
+    { key: 'bible', label: 'Bible', href: '#/bible', Icon: BibleIcon },
     { key: 'explore', label: 'Explore', href: '#/explore', Icon: SearchIcon },
     { key: 'circles', label: 'Circles', href: '#/circles', Icon: CirclesIcon },
     { key: 'notifications', label: 'Notifications', href: '#/notifications', Icon: BellIcon, badge: unread },

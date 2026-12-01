@@ -1,5 +1,6 @@
 import { Layout } from './components/Layout';
 import { Auth } from './pages/Auth';
+import { Bible } from './pages/Bible';
 import { Journal } from './pages/Journal';
 import { Circles } from './pages/Circles';
 import { Explore } from './pages/Explore';
@@ -27,6 +28,10 @@ export default function App() {
     case 'signup':
       page = <Home />;
       active = 'home';
+      break;
+    case 'bible':
+      page = <Bible params={params} />;
+      active = 'bible';
       break;
     case 'explore':
       page = <Explore query={params.get('q') ?? ''} />;

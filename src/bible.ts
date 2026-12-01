@@ -1,4 +1,4 @@
-/** Public-domain and freely licensed translations served by bible-api.com. */
+/** Public-domain and freely licensed translations served by bible-api.com (each checked to load, December 2026). */
 export interface Bible {
   id: string;
   abbr: string;
@@ -27,22 +27,17 @@ export const BIBLES: Bible[] = [
   { id: 'danish', abbr: 'DA', name: 'Danish Bible (1931/1907)', language: 'Danish' },
   { id: 'statenvertaling', abbr: 'SV', name: 'Statenvertaling (1637)', language: 'Dutch' },
   { id: 'biblia', abbr: 'FI', name: 'Finnish Bible', language: 'Finnish' },
-  { id: 'luther1912', abbr: 'LUT', name: 'Luther Bible 1912', language: 'German' },
   { id: 'karoli', abbr: 'KAR', name: 'Károli Bible', language: 'Hungarian' },
   { id: 'riveduta', abbr: 'RIV', name: 'Riveduta (Luzzi, 1924)', language: 'Italian' },
   { id: 'kougo', abbr: 'JA', name: 'Japanese Kougo (Colloquial)', language: 'Japanese' },
   { id: 'bungo', abbr: 'JA-B', name: 'Japanese Bungo (Classical)', language: 'Japanese' },
-  { id: 'korean', abbr: 'KRV', name: 'Korean Revised Version', language: 'Korean' },
-  { id: 'clementine', abbr: 'VUL', name: 'Clementine Latin Vulgate', language: 'Latin' },
   { id: 'norwegian', abbr: 'NO', name: 'Norwegian Bible', language: 'Norwegian' },
   { id: 'gdanska', abbr: 'PBG', name: 'Gdańsk Bible', language: 'Polish' },
   { id: 'rccv', abbr: 'RCCV', name: 'Romanian Corrected Cornilescu', language: 'Romanian' },
-  { id: 'synodal', abbr: 'RUS', name: 'Russian Synodal Translation', language: 'Russian' },
   { id: 'rv1909', abbr: 'RV1909', name: 'Reina-Valera 1909', language: 'Spanish' },
   { id: 'bes', abbr: 'BES', name: 'La Biblia en Español Sencillo', language: 'Spanish' },
   { id: 'pddpt', abbr: 'PDDPT', name: 'Palabra de Dios para ti', language: 'Spanish' },
   { id: 'vbl', abbr: 'VBL', name: 'Versión Biblia Libre', language: 'Spanish' },
-  { id: 'swahili', abbr: 'SW', name: 'Swahili Bible', language: 'Swahili' },
   { id: 'swedish', abbr: 'SV1917', name: 'Swedish Bible', language: 'Swedish' },
   { id: 'tagalog', abbr: 'TL', name: 'Ang Dating Biblia', language: 'Tagalog' },
   { id: 'cadman', abbr: 'VI', name: 'Cadman Bible (1934)', language: 'Vietnamese' },
