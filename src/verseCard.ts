@@ -11,10 +11,10 @@ const W = 1080;
 const H = 1350;
 const PAD = 96;
 const INK = '#1f2a3c';
-const MUTED = '#5d6677';
-const GOLD = '#a67c2e';
-const PAPER = '#fbf6ea';
-const RULE = '#e3d8bf';
+const MUTED = '#4e5666';
+const BLUE = '#255f8c';
+const PAPER = '#f5f3ef';
+const RULE = '#c4beb2';
 const SERIF = "'Newsreader', Georgia, 'Times New Roman', serif";
 const SANS = "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif";
 
@@ -59,7 +59,7 @@ export async function drawVerseCard(input: VerseCardInput): Promise<Blob> {
   ctx.strokeRect(40, 40, W - 80, H - 80);
 
   // Ribbon marker hanging from the top edge.
-  ctx.fillStyle = GOLD;
+  ctx.fillStyle = BLUE;
   ctx.beginPath();
   ctx.moveTo(W - 200, 40);
   ctx.lineTo(W - 152, 40);
@@ -80,7 +80,7 @@ export async function drawVerseCard(input: VerseCardInput): Promise<Blob> {
   const blocks: Block[] = [];
   if (input.reference) {
     const font = `600 30px ${SANS}`;
-    blocks.push({ font, color: GOLD, lines: [input.reference.toUpperCase()], lineH: 30, after: 50 });
+    blocks.push({ font, color: BLUE, lines: [input.reference.toUpperCase()], lineH: 30, after: 50 });
   }
   if (input.verseText) {
     const size = input.verseText.length > 260 ? 46 : 56;
@@ -114,7 +114,7 @@ export async function drawVerseCard(input: VerseCardInput): Promise<Blob> {
   // Footer: Selah mark and the author.
   ctx.fillStyle = RULE;
   ctx.fillRect(PAD, H - 190, maxW, 3);
-  ctx.fillStyle = GOLD;
+  ctx.fillStyle = BLUE;
   ctx.fillRect(PAD + 9, H - 150, 9, 52);
   ctx.fillRect(PAD, H - 135, 27, 9);
   ctx.font = `italic 48px ${SERIF}`;

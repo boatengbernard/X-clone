@@ -1,21 +1,21 @@
-/* Selah app: paper-toned timeline between a navy-ink sidebar and a quiet rail. Serif for Scripture and headings, Plex Sans for everything else. */
+/* Selah app: warm stone (#DAD6CD) with sky-blue (#4C93C9) actions; deeper blue #255F8C for blue text so it stays readable. Serif for Scripture and headings, Plex Sans for everything else. */
 :root {
-  --bg: #f6f1e7;
-  --bg2: #ece5d6;
-  --card: #fffdf8;
+  --bg: #dad6cd;
+  --bg2: #e4e0d8;
+  --card: #f5f3ef;
   --fg: #1f2a3c;
-  --mut: #5d6677;
-  --line: #d9d0bd;
-  --gold: #a67c2e;
-  --gold-soft: rgba(166, 124, 46, 0.12);
-  --navy: #1f2a3c;
-  --on-navy: #f6f1e7;
-  --hover: rgba(31, 42, 60, 0.045);
-  --header-bg: rgba(246, 241, 231, 0.88);
+  --mut: #4e5666;
+  --line: #c4beb2;
+  --accent: #255f8c;
+  --accent-soft: rgba(76, 147, 201, 0.16);
+  --navy: #4c93c9;
+  --on-navy: #0e1b2c;
+  --hover: rgba(31, 42, 60, 0.05);
+  --header-bg: rgba(218, 214, 205, 0.9);
   --backdrop: rgba(20, 26, 38, 0.45);
   --alert: #b5473b;
   --alert-soft: rgba(181, 71, 59, 0.1);
-  --amen: #a67c2e;
+  --amen: #255f8c;
   --pray: #b5603b;
   --pray-soft: rgba(181, 96, 59, 0.12);
   --share: #2f6f5e;
@@ -26,6 +26,7 @@
   --question: #7a6b44;
   --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --accent-fg: #f5f3ef;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -33,19 +34,19 @@
     --bg: #141a26;
     --bg2: #1a2231;
     --card: #1c2433;
-    --fg: #f2ede2;
+    --fg: #dad6cd;
     --mut: #a8afbd;
     --line: #2f3a50;
-    --gold: #d9b26a;
-    --gold-soft: rgba(217, 178, 106, 0.14);
-    --navy: #f2ede2;
-    --on-navy: #141a26;
+    --accent: #7fb4de;
+    --accent-soft: rgba(127, 180, 222, 0.16);
+    --navy: #4c93c9;
+    --on-navy: #0e1b2c;
     --hover: rgba(242, 237, 226, 0.04);
     --header-bg: rgba(20, 26, 38, 0.86);
     --backdrop: rgba(5, 8, 14, 0.6);
     --alert: #e07a6e;
     --alert-soft: rgba(224, 122, 110, 0.14);
-    --amen: #d9b26a;
+    --amen: #7fb4de;
     --pray: #e39a72;
     --pray-soft: rgba(227, 154, 114, 0.14);
     --share: #6cc3a5;
@@ -54,6 +55,7 @@
     --nuance: #8fb2d6;
     --differ: #e08a96;
     --question: #d2c08f;
+    --accent-fg: #0e1b2c;
     color-scheme: dark;
   }
 }
@@ -62,19 +64,19 @@
   --bg: #141a26;
   --bg2: #1a2231;
   --card: #1c2433;
-  --fg: #f2ede2;
+  --fg: #dad6cd;
   --mut: #a8afbd;
   --line: #2f3a50;
-  --gold: #d9b26a;
-  --gold-soft: rgba(217, 178, 106, 0.14);
-  --navy: #f2ede2;
-  --on-navy: #141a26;
+  --accent: #7fb4de;
+  --accent-soft: rgba(127, 180, 222, 0.16);
+  --navy: #4c93c9;
+  --on-navy: #0e1b2c;
   --hover: rgba(242, 237, 226, 0.04);
   --header-bg: rgba(20, 26, 38, 0.86);
   --backdrop: rgba(5, 8, 14, 0.6);
   --alert: #e07a6e;
   --alert-soft: rgba(224, 122, 110, 0.14);
-  --amen: #d9b26a;
+  --amen: #7fb4de;
   --pray: #e39a72;
   --pray-soft: rgba(227, 154, 114, 0.14);
   --share: #6cc3a5;
@@ -83,26 +85,27 @@
   --nuance: #8fb2d6;
   --differ: #e08a96;
   --question: #d2c08f;
+  --accent-fg: #0e1b2c;
   color-scheme: dark;
 }
 /* The app's own theme choice wins over the system setting. */
 :root[data-app-theme='light'] {
-  --bg: #f6f1e7;
-  --bg2: #ece5d6;
-  --card: #fffdf8;
+  --bg: #dad6cd;
+  --bg2: #e4e0d8;
+  --card: #f5f3ef;
   --fg: #1f2a3c;
-  --mut: #5d6677;
-  --line: #d9d0bd;
-  --gold: #a67c2e;
-  --gold-soft: rgba(166, 124, 46, 0.12);
-  --navy: #1f2a3c;
-  --on-navy: #f6f1e7;
-  --hover: rgba(31, 42, 60, 0.045);
-  --header-bg: rgba(246, 241, 231, 0.88);
+  --mut: #4e5666;
+  --line: #c4beb2;
+  --accent: #255f8c;
+  --accent-soft: rgba(76, 147, 201, 0.16);
+  --navy: #4c93c9;
+  --on-navy: #0e1b2c;
+  --hover: rgba(31, 42, 60, 0.05);
+  --header-bg: rgba(218, 214, 205, 0.9);
   --backdrop: rgba(20, 26, 38, 0.45);
   --alert: #b5473b;
   --alert-soft: rgba(181, 71, 59, 0.1);
-  --amen: #a67c2e;
+  --amen: #255f8c;
   --pray: #b5603b;
   --pray-soft: rgba(181, 96, 59, 0.12);
   --share: #2f6f5e;
@@ -111,6 +114,7 @@
   --nuance: #3f5b7a;
   --differ: #8e3b46;
   --question: #7a6b44;
+  --accent-fg: #f5f3ef;
   color-scheme: light;
 }
 
@@ -172,7 +176,7 @@ p {
   text-align: center;
 }
 .link {
-  color: var(--gold);
+  color: var(--accent);
 }
 .link:hover {
   text-decoration: underline;
@@ -182,7 +186,7 @@ p {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent);
 }
 .sr-only {
   position: absolute;
@@ -192,7 +196,7 @@ p {
   clip: rect(0 0 0 0);
 }
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -203,7 +207,7 @@ p {
   align-items: center;
   gap: 9px;
   font: italic 500 26px/1 var(--serif);
-  color: var(--gold);
+  color: var(--accent);
 }
 .tradition {
   display: inline-block;
@@ -260,7 +264,7 @@ p {
   font-weight: 600;
 }
 .nav-item.active .nav-icon {
-  color: var(--gold);
+  color: var(--accent);
 }
 .nav-icon {
   position: relative;
@@ -274,8 +278,8 @@ p {
   height: 18px;
   padding: 0 5px;
   border-radius: 9px;
-  background: var(--gold);
-  color: var(--on-navy);
+  background: var(--accent);
+  color: var(--accent-fg);
   font-size: 11px;
   font-weight: 700;
   display: grid;
@@ -377,8 +381,8 @@ p {
   opacity: 0.88;
 }
 .btn-contrast {
-  background: var(--gold);
-  color: #1c2433;
+  background: var(--accent);
+  color: var(--accent-fg);
 }
 .btn-contrast:not(:disabled):hover {
   opacity: 0.9;
@@ -479,7 +483,7 @@ p {
   bottom: 0;
   height: 3px;
   border-radius: 2px;
-  background: var(--gold);
+  background: var(--accent);
 }
 .tab-hint {
   padding: 10px 16px;
@@ -517,7 +521,7 @@ p {
 .kind-picker button:hover,
 .stance-picker button:hover,
 .verse-chips button:hover {
-  border-color: var(--gold);
+  border-color: var(--accent);
 }
 .chips button.on,
 .kind-picker button.on,
@@ -589,7 +593,7 @@ p {
 }
 .verse-field input:focus {
   outline: 0;
-  border-color: var(--gold);
+  border-color: var(--accent);
 }
 .verse-chips {
   display: flex;
@@ -712,7 +716,7 @@ a.user-name:hover {
   right: 22px;
   width: 16px;
   height: 26px;
-  background: var(--gold);
+  background: var(--accent);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
   pointer-events: none;
 }
@@ -788,7 +792,7 @@ a.user-name:hover {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent);
 }
 .kind-prayer {
   color: var(--pray);
@@ -880,7 +884,7 @@ a.user-name:hover {
   background: var(--hover);
 }
 .pill-btn.amen.active {
-  background: var(--gold-soft);
+  background: var(--accent-soft);
   border-color: transparent;
   color: var(--amen);
 }
@@ -1011,7 +1015,7 @@ a.user-name:hover {
   color: var(--mut);
 }
 .search:focus-within {
-  border-color: var(--gold);
+  border-color: var(--accent);
   background: var(--card);
 }
 .search input {
@@ -1097,7 +1101,7 @@ a.user-name:hover {
 .banner-mark::after {
   content: '';
   position: absolute;
-  background: #d9b26a;
+  background: #4c93c9;
   border-radius: 2px;
 }
 .banner-mark::before {
@@ -1280,11 +1284,11 @@ a.user-name:hover {
   cursor: pointer;
 }
 .radio-list label.on {
-  border-color: var(--gold);
-  background: var(--gold-soft);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 .radio-list input {
-  accent-color: var(--gold);
+  accent-color: var(--accent);
 }
 .edit-form {
   padding: 8px 16px 18px;
@@ -1302,7 +1306,7 @@ a.user-name:hover {
   background: var(--card);
 }
 .field:focus-within {
-  border-color: var(--gold);
+  border-color: var(--accent);
 }
 .field > span {
   display: flex;
@@ -1332,8 +1336,8 @@ a.user-name:hover {
   grid-template-columns: 1fr 1fr;
 }
 .auth-side {
-  background: #1c2433;
-  color: #f6f1e7;
+  background: #4c93c9;
+  color: #0e1b2c;
   padding: 56px max(32px, env(safe-area-inset-left, 0px)) 56px 56px;
   display: flex;
   flex-direction: column;
@@ -1341,7 +1345,7 @@ a.user-name:hover {
   gap: 28px;
 }
 .auth-side .wordmark {
-  color: #d9b26a;
+  color: #f5f3ef;
 }
 .auth-side h1 {
   font-size: clamp(34px, 4.4vw, 56px);
@@ -1349,7 +1353,7 @@ a.user-name:hover {
   max-width: 14ch;
 }
 .auth-side h1 em {
-  color: #d9b26a;
+  color: #f5f3ef;
 }
 .auth-points {
   list-style: none;
@@ -1358,7 +1362,7 @@ a.user-name:hover {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  color: #b9b3a3;
+  color: #0e1b2c;
 }
 .auth-points li {
   display: flex;
@@ -1370,7 +1374,7 @@ a.user-name:hover {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #d9b26a;
+  background: #f5f3ef;
   flex-shrink: 0;
   transform: translateY(-2px);
 }
@@ -1414,7 +1418,7 @@ a.user-name:hover {
 .auth-field select:focus,
 .prefix-input:focus-within {
   outline: 0;
-  border-color: var(--gold);
+  border-color: var(--accent);
 }
 .prefix-input {
   display: flex;
@@ -1468,7 +1472,7 @@ a.user-name:hover {
   color: var(--fg);
 }
 .password-toggle:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 .has-error input,
@@ -1489,7 +1493,7 @@ a.user-name:hover {
 }
 .check input {
   margin-top: 3px;
-  accent-color: var(--gold);
+  accent-color: var(--accent);
 }
 .welcome {
   min-height: 100vh;
@@ -1646,7 +1650,7 @@ a.user-name:hover {
     color: var(--mut);
   }
   .bottom-nav a.active {
-    color: var(--gold);
+    color: var(--accent);
   }
   .bottom-nav .badge {
     top: 8px;
@@ -1723,7 +1727,7 @@ a.user-name:hover {
    Ported from the Reading Circles app. Scoped under .rc and mapped onto Selah's tokens so both themes work. */
 .rc {
   --paper: var(--card); --ink: var(--fg); --muted: var(--mut);
-  --honey: var(--gold); --honey-ink: var(--on-navy); --honey-soft: var(--gold-soft);
+  --honey: var(--accent); --honey-ink: var(--accent-fg); --honey-soft: var(--accent-soft);
   --sage: var(--share); --sage-soft: var(--share-soft);
   --danger: var(--alert); --danger-soft: var(--alert-soft);
   --display: var(--serif); --scripture: var(--serif); --ui: var(--sans);
@@ -1748,7 +1752,7 @@ a.user-name:hover {
 /* Reading Circles on Home and in the rail */
 .circle-reminder { display: block; margin: 12px 16px 0; background: var(--share-soft); color: var(--fg); border-radius: 12px; padding: 10px 14px; font-size: 14px; text-decoration: none }
 .circle-reminder:hover { text-decoration: underline }
-.circle-suggest { margin: 0 16px 16px 68px; background: var(--gold-soft); border-radius: 16px; padding: 16px; display: grid; gap: 8px; border-bottom: 1px solid var(--line) }
+.circle-suggest { margin: 0 16px 16px 68px; background: var(--accent-soft); border-radius: 16px; padding: 16px; display: grid; gap: 8px; border-bottom: 1px solid var(--line) }
 .circle-suggest h3 { font-family: var(--serif); font-size: 19px; font-weight: 600; margin: 0 }
 .circle-suggest p { margin: 0 }
 .circle-suggest .btn { justify-self: start; text-decoration: none }
@@ -1845,7 +1849,7 @@ a.user-name:hover {
   width: 100%;
   text-align: left;
   padding: 14px 16px;
-  color: var(--gold);
+  color: var(--accent);
   border-bottom: 1px solid var(--line);
 }
 .show-more:hover {
@@ -1905,7 +1909,7 @@ a.user-name:hover {
 }
 .journal-input:focus {
   outline: 0;
-  border-color: var(--gold);
+  border-color: var(--accent);
 }
 .pass-body {
   gap: 10px;
@@ -1914,9 +1918,9 @@ a.user-name:hover {
 .verse-card {
   position: relative;
   margin: 0;
-  background: #fbf6ea;
+  background: #f5f3ef;
   color: #1f2a3c;
-  border: 1px solid #e3d8bf;
+  border: 1px solid #c4beb2;
   border-radius: 14px;
   padding: 20px 20px 14px;
   display: flex;
@@ -1929,7 +1933,7 @@ a.user-name:hover {
   right: 24px;
   width: 16px;
   height: 26px;
-  background: #a67c2e;
+  background: #255f8c;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
 }
 .vc-ref {
@@ -1937,7 +1941,7 @@ a.user-name:hover {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #a67c2e;
+  color: #255f8c;
 }
 .vc-verse {
   margin: 0;
@@ -1951,7 +1955,7 @@ a.user-name:hover {
 .vc-reflection {
   margin: 0;
   font-size: 13px;
-  color: #5d6677;
+  color: #4e5666;
 }
 .vc-reflection.vc-alone {
   font-family: var(--serif);
@@ -1963,16 +1967,16 @@ a.user-name:hover {
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  border-top: 1px solid #e3d8bf;
+  border-top: 1px solid #c4beb2;
   padding-top: 8px;
   font-size: 11.5px;
-  color: #5d6677;
+  color: #4e5666;
 }
 .vc-mark span:first-child {
   font-family: var(--serif);
   font-style: italic;
   font-size: 15px;
-  color: #a67c2e;
+  color: #255f8c;
 }
 .send-search {
   display: flex;
@@ -2022,8 +2026,8 @@ a.user-name:hover {
 .journal-note {
   margin: 12px 12px -4px;
   padding: 10px 14px;
-  border-left: 3px solid var(--gold);
-  background: var(--gold-soft);
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
   border-radius: 0 10px 10px 0;
 }
 .journal-note-label {
@@ -2031,7 +2035,7 @@ a.user-name:hover {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent);
 }
 .journal-note p {
   margin: 2px 0 0;
@@ -2063,5 +2067,5 @@ a.user-name:hover {
 }
 .bible-picker select:focus {
   outline: 0;
-  border-color: var(--gold);
+  border-color: var(--accent);
 }
