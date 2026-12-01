@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { EyeIcon, EyeOffIcon } from '../components/Icons';
 import { Modal } from '../components/Modal';
 import { TERMS } from '../terms';
+import { PRIVACY, type PolicySection } from '../privacy';
 import { Wordmark } from '../components/Layout';
 import { navigate } from '../router';
 import { hashPassword, useStore } from '../store';
@@ -34,7 +35,7 @@ function SignUp() {
   const [form, setForm] = useState({ name: '', handle: '', email: '', password: '', tradition: '' as Tradition | '' });
   const [errors, setErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
   const [agree, setAgree] = useState(false);
-  const [showTerms, setShowTerms] = useState(false);
+  const [showDoc, setShowDoc] = useState<'terms' | 'privacy' | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const v = k === 'handle' ? e.target.value.toLowerCase().replace(/^@/, '') : e.target.value;
@@ -99,18 +100,24 @@ function SignUp() {
         <input id="su-agree" type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
         <span>
           <label htmlFor="su-agree">I agree to Selah&rsquo;s </label>
-          <button type="button" className="link link-btn" onClick={() => setShowTerms(true)}>
+          <button type="button" className="link link-btn" onClick={() => setShowDoc('terms')}>
             Terms of Service
           </button>
-          <label htmlFor="su-agree"> and to treat every member with respect.</label>
+          <label htmlFor="su-agree"> and </label>
+          <button type="button" className="link link-btn" onClick={() => setShowDoc('privacy')}>
+            Privacy Policy
+          </button>
+          <label htmlFor="su-agree">, and to treat every member with respect.</label>
         </span>
       </div>
-      {showTerms && (
-        <TermsModal
-          onClose={() => setShowTerms(false)}
+      {showDoc && (
+        <PolicyModal
+          title={showDoc === 'terms' ? 'Terms of Service' : 'Privacy Policy'}
+          doc={showDoc === 'terms' ? TERMS : PRIVACY}
+          onClose={() => setShowDoc(null)}
           onAgree={() => {
             setAgree(true);
-            setShowTerms(false);
+            setShowDoc(null);
           }}
         />
       )}
@@ -220,16 +227,16 @@ function PasswordInput({
   );
 }
 
-function TermsModal({ onClose, onAgree }: { onClose: () => void; onAgree: () => void }) {
+function PolicyModal({ title, doc, onClose, onAgree }: { title: string; doc: { updated: string; intro: string[]; sections: PolicySection[] }; onClose: () => void; onAgree: () => void }) {
   return (
-    <Modal title="Terms of Service" onClose={onClose}>
+    <Modal title={title} onClose={onClose}>
       <div className="terms">
-        <p className="muted small">Last updated {TERMS.updated}</p>
-        <div className="terms-body" tabIndex={0} aria-label="Terms of Service text">
-          {TERMS.intro.map((p) => (
+        <p className="muted small">Last updated {doc.updated}</p>
+        <div className="terms-body" tabIndex={0} aria-label={`${title} text`}>
+          {doc.intro.map((p) => (
             <p key={p}>{p}</p>
           ))}
-          {TERMS.sections.map((s) => (
+          {doc.sections.map((s) => (
             <section key={s.heading}>
               <h3>{s.heading}</h3>
               {s.paragraphs?.map((p) => (
@@ -242,6 +249,9 @@ function TermsModal({ onClose, onAgree }: { onClose: () => void; onAgree: () => 
                   ))}
                 </ul>
               )}
+              {s.after?.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
             </section>
           ))}
         </div>

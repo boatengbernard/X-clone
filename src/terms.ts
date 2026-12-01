@@ -92,7 +92,7 @@ export const TERMS: { version: string; updated: string; intro: string[]; section
     {
       "heading": "11. Your information",
       "paragraphs": [
-        "To run Selah we store your account details (such as your name, username, email address and tradition), what you post, and how you use the app (such as your reactions, follows and reports). We use this only to provide, protect and improve Selah, never to sell or advertise to you. Our Privacy Policy explains this in full."
+        "To run Selah we store your account details (such as your name, username, email address and tradition), what you post, and how you use the app (such as your reactions, follows and reports). We use this only to provide, protect and improve Selah, never to sell or advertise to you. Our Privacy Policy, shown alongside these terms when you sign up, explains this in full."
       ]
     },
     {
