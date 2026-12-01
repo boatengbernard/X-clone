@@ -12,6 +12,9 @@ export interface NewAccount {
   email: string;
   passwordHash: string;
   tradition: Tradition;
+  /** Which Terms of Service version they agreed to, and when. */
+  termsVersion: string;
+  termsAcceptedAt: string;
 }
 
 type Action =

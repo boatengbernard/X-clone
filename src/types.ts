@@ -44,6 +44,9 @@ export interface User {
   handle: string;
   email?: string;
   passwordHash?: string;
+  /** Terms of Service version agreed to at sign-up, and when (ISO). */
+  termsVersion?: string;
+  termsAcceptedAt?: string;
   bio: string;
   tradition: Tradition;
   location?: string;

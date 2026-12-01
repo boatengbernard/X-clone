@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { EyeIcon, EyeOffIcon } from '../components/Icons';
+import { Modal } from '../components/Modal';
+import { TERMS } from '../terms';
 import { Wordmark } from '../components/Layout';
 import { navigate } from '../router';
 import { hashPassword, useStore } from '../store';
@@ -32,6 +34,7 @@ function SignUp() {
   const [form, setForm] = useState({ name: '', handle: '', email: '', password: '', tradition: '' as Tradition | '' });
   const [errors, setErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
   const [agree, setAgree] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const v = k === 'handle' ? e.target.value.toLowerCase().replace(/^@/, '') : e.target.value;
@@ -55,7 +58,10 @@ function SignUp() {
     if (Object.keys(next).length || !agree || !form.tradition) return;
     setBusy(true);
     const passwordHash = await hashPassword(form.password, form.email.trim());
-    dispatch({ type: 'signup', account: { name: form.name.trim(), handle: form.handle, email: form.email.trim(), passwordHash, tradition: form.tradition } });
+    dispatch({
+      type: 'signup',
+      account: { name: form.name.trim(), handle: form.handle, email: form.email.trim(), passwordHash, tradition: form.tradition, termsVersion: TERMS.version, termsAcceptedAt: new Date().toISOString() },
+    });
     navigate('/welcome');
   };
 
@@ -89,10 +95,25 @@ function SignUp() {
           ))}
         </select>
       </Field>
-      <label className="check">
+      <div className="check">
         <input id="su-agree" type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-        <span>I agree to treat every member with respect, and to the Terms and Privacy Policy.</span>
-      </label>
+        <span>
+          <label htmlFor="su-agree">I agree to Selah&rsquo;s </label>
+          <button type="button" className="link link-btn" onClick={() => setShowTerms(true)}>
+            Terms of Service
+          </button>
+          <label htmlFor="su-agree"> and to treat every member with respect.</label>
+        </span>
+      </div>
+      {showTerms && (
+        <TermsModal
+          onClose={() => setShowTerms(false)}
+          onAgree={() => {
+            setAgree(true);
+            setShowTerms(false);
+          }}
+        />
+      )}
       <button className="btn btn-primary btn-block" type="submit" disabled={busy || !agree}>
         Create account
       </button>
@@ -196,5 +217,43 @@ function PasswordInput({
         {shown ? <EyeOffIcon width={20} height={20} /> : <EyeIcon width={20} height={20} />}
       </button>
     </div>
+  );
+}
+
+function TermsModal({ onClose, onAgree }: { onClose: () => void; onAgree: () => void }) {
+  return (
+    <Modal title="Terms of Service" onClose={onClose}>
+      <div className="terms">
+        <p className="muted small">Last updated {TERMS.updated}</p>
+        <div className="terms-body" tabIndex={0} aria-label="Terms of Service text">
+          {TERMS.intro.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+          {TERMS.sections.map((s) => (
+            <section key={s.heading}>
+              <h3>{s.heading}</h3>
+              {s.paragraphs?.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+              {s.list && (
+                <ul>
+                  {s.list.map((li) => (
+                    <li key={li}>{li}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+        <div className="terms-actions">
+          <button type="button" className="btn btn-outline" onClick={onClose}>
+            Close
+          </button>
+          <button type="button" className="btn btn-primary" onClick={onAgree}>
+            I agree
+          </button>
+        </div>
+      </div>
+    </Modal>
   );
 }
