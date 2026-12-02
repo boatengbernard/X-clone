@@ -1,9 +1,13 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { localDate } from '../circles/dates';
 import { planById } from '../circles/plans';
 import { graceLeft, needsCheckIn, nextDay, quietDays, readOn, rhythm, weekView } from '../circles/progress';
 import { mentionsCrisis } from '../circles/safety';
-import type { CircleMessage, CircleView, MessageKind } from '../circles/types';
+import type { CircleMessage, CircleView, MessageKind, VoiceClip } from '../circles/types';
+import { canRecord, loadVoice, MAX_VOICE_SECONDS, saveVoice, useVoiceRecorder, voiceId } from '../circles/voice';
+import { PauseIcon, PlayIcon } from '../components/Icons';
+import { AvatarGroup } from '../components/motion/AvatarGroup';
+import { VoiceNote } from '../components/motion/VoiceNote';
 import { Avatar } from '../components/Avatar';
 import { PageHeader } from '../components/PageHeader';
 import { useStore } from '../store';
@@ -97,6 +101,37 @@ function CircleHome({ view, onRead, toast, onDismissToast, justJoined }: {
   const [kind, setKind] = useState<MessageKind>('prayer');
   const [draft, setDraft] = useState('');
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const recorder = useVoiceRecorder();
+  // Bumped to reset the voice note when the mic can't be opened.
+  const [voiceKey, setVoiceKey] = useState(0);
+  const [voiceError, setVoiceError] = useState('');
+  const [recordable] = useState(canRecord);
+
+  function startVoice() {
+    setVoiceError('');
+    recorder.start().catch(() => {
+      setVoiceError("Selah couldn't use your microphone. Allow it for this site in your browser's settings, then try again.");
+      setVoiceKey((k) => k + 1);
+    });
+  }
+
+  async function sendVoice(durationMs: number) {
+    const voiceKind = kind;
+    const recording = await recorder.finish();
+    if (!recording || recording.blob.size === 0) return;
+    if (durationMs < 800) {
+      setVoiceError('That was too short to send. Tap the mic and speak for a moment.');
+      return;
+    }
+    const id = voiceId();
+    try {
+      await saveVoice(id, recording.blob);
+    } catch {
+      setVoiceError("Your voice note couldn't be saved in this browser. Try typing it instead.");
+      return;
+    }
+    dispatch({ type: 'circleMessage', kind: voiceKind, text: '', voice: { id, durationMs, peaks: recording.peaks } });
+  }
 
   function send(e: FormEvent) {
     e.preventDefault();
@@ -124,9 +159,12 @@ function CircleHome({ view, onRead, toast, onDismissToast, justJoined }: {
       {toast?.crisis && <div className="pad"><CrisisHelp /></div>}
 
       <div className="circle-body">
-        <div className="stackavatars" aria-label={`Members: ${members.map((m) => m.user.name).join(', ')}`}>
-          {members.slice(0, 8).map((m) => <Avatar key={m.user.id} user={m.user} size={30} />)}
-        </div>
+        <AvatarGroup
+          className="circle-members"
+          members={members.map((m) => ({ id: m.user.id, name: m.user.id === me.id ? `${m.user.name} (you)` : m.user.name, color: m.user.avatarColor, href: `#/${m.user.handle}` }))}
+          max={5}
+          label={`Members of ${circle.name}`}
+        />
 
         {justJoined && (
           <div className="note warm">
@@ -225,7 +263,21 @@ function CircleHome({ view, onRead, toast, onDismissToast, justJoined }: {
             placeholder={kind === 'prayer' ? 'Having a hard week? Tell your circle what to pray for.' : 'Say something kind to your circle'}
           />
           {mentionsCrisis(draft) && <CrisisHelp />}
-          <div className="row end"><button className="btn small" disabled={!draft.trim()}>Post to circle</button></div>
+          <div className="compose-foot">
+            {recordable && (
+              <VoiceNote
+                key={voiceKey}
+                level={recorder.level}
+                onRecordStart={startVoice}
+                onDiscard={recorder.cancel}
+                onSend={(ms) => void sendVoice(ms)}
+                maxDuration={MAX_VOICE_SECONDS}
+                labels={{ send: kind === 'prayer' ? 'Send as a prayer request' : 'Send to your circle' }}
+              />
+            )}
+            <button className="btn small" disabled={!draft.trim()}>Post to circle</button>
+          </div>
+          {voiceError && <p className="voice-error" role="alert">{voiceError}</p>}
         </form>
 
         <ol className="messages" aria-label="Circle messages">
@@ -271,7 +323,8 @@ function Message({ m, meId, author, onPray, onReport }: { m: CircleMessage; meId
           {m.kind === 'prayer' && <span className="pill">Prayer request</span>}
           {m.kind === 'share' && m.day && <span className="pill calm">Day {m.day}</span>}
         </div>
-        <p>{m.text}</p>
+        {m.voice && <VoicePlayer clip={m.voice} />}
+        {m.text && <p>{m.text}</p>}
         <div className="row">
           <button className={`pray ${praying ? 'on' : ''}`} onClick={onPray} aria-pressed={praying}>
             🙏 {m.prayers.length || ''} <span>{praying ? 'Praying' : 'Pray'}</span>
@@ -282,5 +335,92 @@ function Message({ m, meId, author, onPray, onReport }: { m: CircleMessage; meId
         </div>
       </div>
     </li>
+  );
+}
+
+function clock(ms: number) {
+  const seconds = Math.max(0, Math.round(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/** Plays a circle voice note, filling its waveform as it goes. Audio loads on first play. */
+function VoicePlayer({ clip }: { clip: VoiceClip }) {
+  const [status, setStatus] = useState<'idle' | 'loading' | 'playing' | 'paused' | 'missing'>('idle');
+  const [progress, setProgress] = useState(0);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const url = useRef<string | null>(null);
+  const raf = useRef(0);
+
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(raf.current);
+      audio.current?.pause();
+      if (url.current) URL.revokeObjectURL(url.current);
+    },
+    [],
+  );
+
+  const follow = () => {
+    const a = audio.current;
+    if (!a) return;
+    setProgress(Math.min(1, a.currentTime / (clip.durationMs / 1000)));
+    raf.current = requestAnimationFrame(follow);
+  };
+
+  async function toggle() {
+    if (status === 'playing') {
+      audio.current?.pause();
+      return;
+    }
+    if (!audio.current) {
+      setStatus('loading');
+      const blob = await loadVoice(clip.id).catch(() => undefined);
+      if (!blob) {
+        setStatus('missing');
+        return;
+      }
+      url.current = URL.createObjectURL(blob);
+      const a = new Audio(url.current);
+      a.onplay = () => {
+        setStatus('playing');
+        raf.current = requestAnimationFrame(follow);
+      };
+      a.onpause = () => {
+        cancelAnimationFrame(raf.current);
+        setStatus('paused');
+      };
+      a.onended = () => {
+        cancelAnimationFrame(raf.current);
+        setProgress(0);
+        setStatus('idle');
+      };
+      audio.current = a;
+    }
+    await audio.current.play().catch(() => setStatus('paused'));
+  }
+
+  if (status === 'missing')
+    return <p className="voice-missing muted small">Voice note ({clock(clip.durationMs)}). The audio is saved on the device it was recorded on.</p>;
+
+  const playing = status === 'playing';
+  const shown = playing || status === 'paused' ? (clip.durationMs * progress) : clip.durationMs;
+  return (
+    <div className="voice-player">
+      <button
+        type="button"
+        className="voice-play"
+        onClick={() => void toggle()}
+        aria-label={`${playing ? 'Pause' : 'Play'} voice note, ${clock(clip.durationMs)}`}
+        disabled={status === 'loading'}
+      >
+        {playing ? <PauseIcon width={14} height={14} /> : <PlayIcon width={14} height={14} />}
+      </button>
+      <span className="voice-peaks" aria-hidden="true">
+        {clip.peaks.map((p, i) => (
+          <i key={i} className={i / clip.peaks.length < progress ? 'played' : ''} style={{ height: `${Math.max(12, p * 100)}%` }} />
+        ))}
+      </span>
+      <span className="voice-time" aria-hidden="true">{clock(shown)}</span>
+    </div>
   );
 }

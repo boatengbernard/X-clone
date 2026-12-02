@@ -39,6 +39,14 @@ export interface Circle {
 
 export type MessageKind = 'share' | 'prayer' | 'note';
 
+/** A recorded voice note. The audio is kept in IndexedDB under `id` (see circles/voice.ts). */
+export interface VoiceClip {
+  id: string;
+  durationMs: number;
+  /** Waveform bars from 0 to 1, drawn while it plays. */
+  peaks: number[];
+}
+
 export interface CircleMessage {
   id: string;
   circleId: string;
@@ -46,6 +54,8 @@ export interface CircleMessage {
   kind: MessageKind;
   day?: number;
   text: string;
+  /** Present when the message is a voice note; `text` may then be empty. */
+  voice?: VoiceClip;
   createdAt: string;
   prayers: string[];
   /** Mentions self-harm. The guide is alerted and the writer sees crisis help. */

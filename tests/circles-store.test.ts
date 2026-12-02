@@ -73,3 +73,23 @@ describe('Reading Circles in the store', () => {
     expect(s).toEqual(copy);
   });
 });
+
+describe('Circle voice notes', () => {
+  const joined = () =>
+    circleReducer(signedIn(), { type: 'circleJoin', planId: 'romans-16', prefs, today: TODAY }, 'u_abena');
+  const voice = { id: 'vn_test', durationMs: 4321.6, peaks: [0.2, 0.9, 0.5] };
+
+  it('posts a voice note with no text', () => {
+    const s = circleReducer(joined(), { type: 'circleMessage', kind: 'prayer', text: '', voice }, 'u_abena');
+    const m = circleViewFor(s, 'u_abena')!.messages[0];
+    expect(m.voice).toEqual({ id: 'vn_test', durationMs: 4322, peaks: [0.2, 0.9, 0.5] });
+    expect(m.text).toBe('');
+    expect(m.kind).toBe('prayer');
+  });
+
+  it('still ignores a message with neither text nor a voice note', () => {
+    const before = joined();
+    expect(circleReducer(before, { type: 'circleMessage', kind: 'note', text: '  ' }, 'u_abena')).toBe(before);
+    expect(circleReducer(before, { type: 'circleMessage', kind: 'note', text: '', voice: { ...voice, durationMs: 0 } }, 'u_abena')).toBe(before);
+  });
+});

@@ -2,6 +2,7 @@ import { localDate } from '../../circles/dates';
 import { PLANS, type Plan } from '../../circles/plans';
 import { finishSummary } from '../../circles/progress';
 import type { CircleView, Membership } from '../../circles/types';
+import { AvatarGroup } from '../../components/motion/AvatarGroup';
 import { useStore } from '../../store';
 
 export function Finished({ view, membership, plan }: { view: CircleView; membership: Membership; plan: Plan }) {
@@ -18,6 +19,12 @@ export function Finished({ view, membership, plan }: { view: CircleView; members
       <p className="muted">readings over {s.days} days · {s.graceDays} grace {s.graceDays === 1 ? 'day' : 'days'} used</p>
       <div className="note">
         <span className="eyebrow">{view.circle.name}</span>
+        <AvatarGroup
+          size="sm"
+          members={view.members.map((m) => ({ id: m.user.id, name: `${m.user.id === me.id ? `${m.user.name} (you)` : m.user.name}${m.membership.finishedOn ? ', finished' : ''}`, color: m.user.avatarColor, href: `#/${m.user.handle}` }))}
+          max={6}
+          label={`Read with you in ${view.circle.name}`}
+        />
         <p>{finishedCount} of {view.members.length} have finished. {prayerCount} prayer {prayerCount === 1 ? 'request' : 'requests'} shared along the way.</p>
       </div>
       <h3>Keep going with {view.circle.name}</h3>

@@ -1,14 +1,32 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode, type SVGProps } from 'react';
 import { localDate } from '../circles/dates';
 import { planById } from '../circles/plans';
 import { nextDay, readOn } from '../circles/progress';
 import { navigate } from '../router';
 import { useStore } from '../store';
 import type { ThemeChoice } from '../types';
+import {
+  AnimatedSidebar,
+  AnimatedSidebarClose,
+  AnimatedSidebarContent,
+  AnimatedSidebarFooter,
+  AnimatedSidebarGroup,
+  AnimatedSidebarGroupLabel,
+  AnimatedSidebarHeader,
+  AnimatedSidebarMenu,
+  AnimatedSidebarMenuButton,
+  AnimatedSidebarMenuItem,
+  AnimatedSidebarMenuSub,
+  AnimatedSidebarMenuSubButton,
+  AnimatedSidebarMenuSubItem,
+  AnimatedSidebarProvider,
+  AnimatedSidebarTrigger,
+  useAnimatedSidebar,
+} from './motion/AnimatedSidebar';
 import { Avatar, TraditionTag } from './Avatar';
 import { Composer } from './Composer';
 import { FollowButton } from './FollowButton';
-import { BellIcon, CirclesIcon, HomeIcon, JournalIcon, Logo, LogoutIcon, MoonIcon, SearchIcon, SunIcon, UserIcon } from './Icons';
+import { BellIcon, CirclesIcon, CloseIcon, HomeIcon, JournalIcon, Logo, LogoutIcon, MenuIcon, MoonIcon, SearchIcon, SidebarIcon, SunIcon, UserIcon } from './Icons';
 import { Modal } from './Modal';
 
 export function Wordmark() {
@@ -20,16 +38,35 @@ export function Wordmark() {
   );
 }
 
-const NEXT_THEME: Record<ThemeChoice, ThemeChoice> = { system: 'dark', dark: 'light', light: 'system' };
-const THEME_LABEL: Record<ThemeChoice, string> = { system: 'Theme: system', dark: 'Theme: dark', light: 'Theme: light' };
+const THEMES: { value: ThemeChoice; label: string }[] = [
+  { value: 'system', label: 'Match my device' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+
+const SIDEBAR_KEY = 'selah-sidebar-open';
+
+/** The viewer's last choice, or open on wide screens and the icon rail on narrower ones. */
+function initialSidebarOpen() {
+  try {
+    const saved = localStorage.getItem(SIDEBAR_KEY);
+    if (saved !== null) return saved === '1';
+  } catch {
+    /* storage blocked: fall back to the screen width */
+  }
+  return window.matchMedia('(min-width: 1261px)').matches;
+}
+
+type NavItem = { key: string; label: string; href: string; Icon: (p: SVGProps<SVGSVGElement> & { filled?: boolean }) => ReactNode; badge?: number };
 
 export function Layout({ children, active }: { children: ReactNode; active: string }) {
-  const { state, me, dispatch, myNotifications } = useStore();
+  const { state, me, myNotifications } = useStore();
   const [composing, setComposing] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(initialSidebarOpen);
   const lastSeen = state.lastSeenNotifications[me.id] ?? '';
   const unread = myNotifications.filter((n) => n.createdAt > lastSeen).length;
 
-  const nav = [
+  const nav: NavItem[] = [
     { key: 'home', label: 'Home', href: '#/home', Icon: HomeIcon },
     { key: 'explore', label: 'Explore', href: '#/explore', Icon: SearchIcon },
     { key: 'circles', label: 'Circles', href: '#/circles', Icon: CirclesIcon },
@@ -39,55 +76,30 @@ export function Layout({ children, active }: { children: ReactNode; active: stri
   ];
 
   return (
-    <div className="app">
-      <header className="sidebar">
-        <div className="sidebar-inner">
-          <a href="#/home" className="logo" aria-label="Selah home">
-            <Wordmark />
-          </a>
-          <nav aria-label="Primary">
-            {nav.map(({ key, label, href, Icon, badge }) => (
-              <a key={key} href={href} className={`nav-item ${active === key ? 'active' : ''}`} aria-current={active === key ? 'page' : undefined}>
-                <span className="nav-icon">
-                  <Icon filled={active === key} width={24} height={24} />
-                  {badge ? <span className="badge">{badge}</span> : null}
-                </span>
-                <span className="nav-label">{label}</span>
-              </a>
-            ))}
-            <button className="nav-item" onClick={() => dispatch({ type: 'setTheme', theme: NEXT_THEME[state.theme] })}>
-              <span className="nav-icon">{state.theme === 'dark' ? <MoonIcon width={24} height={24} /> : <SunIcon width={24} height={24} />}</span>
-              <span className="nav-label">{THEME_LABEL[state.theme]}</span>
-            </button>
-            <button className="nav-item" onClick={() => dispatch({ type: 'logout' })}>
-              <span className="nav-icon">
-                <LogoutIcon width={24} height={24} />
-              </span>
-              <span className="nav-label">Log out</span>
-            </button>
-          </nav>
-          <button className="btn btn-primary btn-post" onClick={() => setComposing(true)}>
-            <span className="nav-label">Share</span>
-            <span className="post-icon" aria-label="Share">
-              +
-            </span>
-          </button>
-          <a href={`#/${me.handle}`} className="account">
-            <Avatar user={me} link={false} />
-            <div className="account-text">
-              <strong>{me.name}</strong>
-              <span className="muted small">@{me.handle}</span>
-            </div>
-          </a>
-        </div>
-      </header>
+    <AnimatedSidebarProvider
+      className="app"
+      open={sidebarOpen}
+      onOpenChange={(open) => {
+        setSidebarOpen(open);
+        try {
+          localStorage.setItem(SIDEBAR_KEY, open ? '1' : '0');
+        } catch {
+          /* the choice just won't be remembered */
+        }
+      }}
+      labels={{ label: 'Primary', close: 'Close menu' }}
+      style={{ '--sidebar-width': '260px', '--sidebar-width-icon': '80px', '--sidebar-width-mobile': '300px' }}
+    >
+      <AnimatedSidebar ariaLabel="Primary" collapsible="icon">
+        <SidebarBody nav={nav} active={active} onShare={() => setComposing(true)} />
+      </AnimatedSidebar>
 
       <main className="timeline">
         <div className="mobile-top">
+          <AnimatedSidebarTrigger className="mobile-menu" aria-label="Open menu">
+            <MenuIcon width={22} height={22} />
+          </AnimatedSidebarTrigger>
           <Wordmark />
-          <button className="icon-btn" aria-label="Log out" onClick={() => dispatch({ type: 'logout' })}>
-            <LogoutIcon width={20} height={20} />
-          </button>
         </div>
         {children}
       </main>
@@ -114,7 +126,115 @@ export function Layout({ children, active }: { children: ReactNode; active: stri
           <Composer autoFocus onPosted={() => setComposing(false)} />
         </Modal>
       )}
-    </div>
+    </AnimatedSidebarProvider>
+  );
+}
+
+/** What the sidebar holds, as the desktop panel or icon rail, and as the mobile drawer. */
+function SidebarBody({ nav, active, onShare }: { nav: NavItem[]; active: string; onShare: () => void }) {
+  const { state, me, dispatch } = useStore();
+  const { isMobile, open, setOpenMobile } = useAnimatedSidebar();
+  const collapsed = !isMobile && !open;
+  const [themeOpen, setThemeOpen] = useState(false);
+  const ThemeIcon = state.theme === 'dark' ? MoonIcon : SunIcon;
+
+  return (
+    <>
+      <AnimatedSidebarHeader className="sb-head">
+        <a href="#/home" className="logo" aria-label="Selah home" onClick={() => setOpenMobile(false)}>
+          <Wordmark />
+        </a>
+        {isMobile ? (
+          <AnimatedSidebarClose>
+            <CloseIcon width={22} height={22} />
+          </AnimatedSidebarClose>
+        ) : (
+          <AnimatedSidebarTrigger aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={`${collapsed ? 'Expand' : 'Collapse'} sidebar (Ctrl+B)`}>
+            <SidebarIcon width={22} height={22} />
+          </AnimatedSidebarTrigger>
+        )}
+      </AnimatedSidebarHeader>
+
+      <AnimatedSidebarContent>
+        <AnimatedSidebarGroup>
+          <AnimatedSidebarMenu>
+            {nav.map(({ key, label, href, Icon, badge }) => (
+              <AnimatedSidebarMenuItem key={key}>
+                <AnimatedSidebarMenuButton
+                  href={href}
+                  isActive={active === key}
+                  label={badge ? `${label}, ${badge} new` : undefined}
+                  icon={
+                    <span className="nav-icon">
+                      <Icon filled={active === key} width={24} height={24} />
+                      {badge ? <span className="badge">{badge}</span> : null}
+                    </span>
+                  }
+                >
+                  {label}
+                </AnimatedSidebarMenuButton>
+              </AnimatedSidebarMenuItem>
+            ))}
+          </AnimatedSidebarMenu>
+        </AnimatedSidebarGroup>
+
+        <AnimatedSidebarGroup>
+          <AnimatedSidebarGroupLabel>Settings</AnimatedSidebarGroupLabel>
+          <AnimatedSidebarMenu>
+            <AnimatedSidebarMenuItem key="theme">
+              <AnimatedSidebarMenuButton
+                icon={<ThemeIcon width={24} height={24} />}
+                ariaExpanded={themeOpen}
+                // From the icon rail the panel opens to hold the choices, so open them too.
+                onSelect={() => setThemeOpen((was) => (collapsed ? true : !was))}
+              >
+                Theme
+              </AnimatedSidebarMenuButton>
+              <AnimatedSidebarMenuSub open={themeOpen} aria-label="Theme">
+                {THEMES.map((t) => (
+                  <AnimatedSidebarMenuSubItem key={t.value}>
+                    <AnimatedSidebarMenuSubButton
+                      pressed={state.theme === t.value}
+                      closeOnSelect={false}
+                      onSelect={() => dispatch({ type: 'setTheme', theme: t.value })}
+                    >
+                      {t.label}
+                    </AnimatedSidebarMenuSubButton>
+                  </AnimatedSidebarMenuSubItem>
+                ))}
+              </AnimatedSidebarMenuSub>
+            </AnimatedSidebarMenuItem>
+            <AnimatedSidebarMenuItem key="logout">
+              <AnimatedSidebarMenuButton icon={<LogoutIcon width={24} height={24} />} onSelect={() => dispatch({ type: 'logout' })}>
+                Log out
+              </AnimatedSidebarMenuButton>
+            </AnimatedSidebarMenuItem>
+          </AnimatedSidebarMenu>
+        </AnimatedSidebarGroup>
+      </AnimatedSidebarContent>
+
+      <AnimatedSidebarFooter className="sb-foot">
+        <button
+          className="btn btn-primary sb-share"
+          aria-label={collapsed ? 'Share' : undefined}
+          title={collapsed ? 'Share' : undefined}
+          onClick={() => {
+            setOpenMobile(false);
+            onShare();
+          }}
+        >
+          <span className="sb-share-plus" aria-hidden="true">+</span>
+          <span className="sb-share-label">Share</span>
+        </button>
+        <a href={`#/${me.handle}`} className="sb-account" aria-label={collapsed ? `${me.name}, your profile` : undefined} onClick={() => setOpenMobile(false)}>
+          <Avatar user={me} link={false} />
+          <div className="account-text">
+            <strong>{me.name}</strong>
+            <span className="muted small">@{me.handle}</span>
+          </div>
+        </a>
+      </AnimatedSidebarFooter>
+    </>
   );
 }
 
