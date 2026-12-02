@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import { Wordmark } from '../components/Layout';
+import { Switch } from '../components/motion/Switch';
+import { WheelPicker } from '../components/motion/WheelPicker';
 import { navigate } from '../router';
 import { hashPassword, useStore } from '../store';
 import { TRADITIONS, TRADITION_HINT, type Tradition } from '../types';
 
 const HANDLE_RE = /^[a-z0-9_]{3,15}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// The wheel always has a value, so its first row stands for "not chosen yet".
+const TRADITION_OPTIONS = [{ label: 'Choose one', value: '' }, ...TRADITIONS.map((t) => ({ label: t, value: t }))];
 
 export function Auth({ mode }: { mode: 'signup' | 'login' }) {
   return (
@@ -78,20 +82,30 @@ function SignUp() {
         <input id="su-password" type="password" value={form.password} onChange={set('password')} autoComplete="new-password" />
       </Field>
       <Field id="su-tradition" label="How do you identify?" error={errors.tradition}>
-        <select id="su-tradition" value={form.tradition} onChange={set('tradition')}>
-          <option value="">Choose one</option>
-          {TRADITIONS.map((t) => (
-            <option key={t} value={t}>
-              {t}
-              {TRADITION_HINT[t] ? ` (${TRADITION_HINT[t]})` : ''}
-            </option>
-          ))}
-        </select>
+        <WheelPicker
+          options={TRADITION_OPTIONS}
+          value={form.tradition}
+          onValueChange={(v) => {
+            setForm((f) => ({ ...f, tradition: v as Tradition | '' }));
+            setErrors((er) => ({ ...er, tradition: undefined }));
+          }}
+          aria-labelledby="su-tradition-label"
+          aria-describedby={errors.tradition ? 'su-tradition-error' : 'su-tradition-hint'}
+          aria-invalid={!!errors.tradition}
+          sound
+        />
+        <span id="su-tradition-hint" className="muted small wp-hint">
+          {form.tradition && TRADITION_HINT[form.tradition] ? TRADITION_HINT[form.tradition] : 'Drag, scroll or use the arrow keys. You can change it later.'}
+        </span>
       </Field>
-      <label className="check">
-        <input id="su-agree" type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-        <span>I agree to treat every member with respect, and to the Terms and Privacy Policy.</span>
-      </label>
+      <Switch
+        id="su-agree"
+        className="auth-agree"
+        checked={agree}
+        onCheckedChange={setAgree}
+        label="I agree to treat every member with respect, and to the Terms and Privacy Policy."
+        sound
+      />
       <button className="btn btn-primary btn-block" type="submit" disabled={busy || !agree}>
         Create account
       </button>
@@ -162,9 +176,15 @@ function LogIn() {
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return (
     <div className={`auth-field ${error ? 'has-error' : ''}`}>
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id} id={`${id}-label`}>
+        {label}
+      </label>
       {children}
-      {error && <span className="error">{error}</span>}
+      {error && (
+        <span className="error" id={`${id}-error`}>
+          {error}
+        </span>
+      )}
     </div>
   );
 }

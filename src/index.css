@@ -2204,3 +2204,192 @@ a.user-name:hover {
 .xc-button.pill-x.active .xc-icon svg {
   animation: pop 0.3s ease;
 }
+
+/* ---------- Touch gestures (lib/touch.ts) ---------- */
+.touch-gesture {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.touch-gesture-content {
+  -webkit-touch-callout: none;
+}
+@media (pointer: coarse) {
+  .touch-gesture-content {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+/* ---------- Wheel picker (components/motion/WheelPicker.tsx) ---------- */
+.wp {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--fg);
+  font-size: 16px;
+}
+.wp.disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+.wp-drum-root {
+  touch-action: none;
+  outline: none;
+  cursor: grab;
+}
+.wp-drum-root.grabbing {
+  cursor: grabbing;
+}
+/* The app-wide focus ring would square off the corners; draw it inside instead. */
+.wp-drum-root:focus-visible {
+  outline: 0;
+  border-radius: 16px;
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.has-error .wp {
+  border-color: var(--alert);
+}
+.wp-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+}
+.wp-drum {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.wp-row {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  color: var(--mut);
+}
+.wp-row.crisp {
+  color: var(--fg);
+}
+.wp-band {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 8px;
+  top: 50%;
+  z-index: 10;
+  transform: translateY(-50%);
+  overflow: hidden;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gold) 14%, var(--card));
+}
+.wp-band .wp-drum {
+  inset-inline: -8px;
+}
+.wp-band-static {
+  inset-inline: 0;
+  border-radius: 0;
+  border-block: 1px solid var(--line);
+}
+.wp-list {
+  height: 100%;
+  margin: 0;
+  padding-inline: 0;
+  list-style: none;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+.wp-list::-webkit-scrollbar {
+  display: none;
+}
+.wp-list li {
+  scroll-snap-align: center;
+}
+.wp-list-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  color: var(--mut);
+}
+.wp-list-btn.selected {
+  color: var(--fg);
+}
+.wp-hint {
+  min-height: 1.4em;
+}
+
+/* ---------- Switch (components/motion/Switch.tsx) ---------- */
+.sw {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.sw-track {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-start;
+  width: 48px;
+  height: 28px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--mut) 60%, transparent);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.sw-track.on {
+  justify-content: flex-end;
+  background: var(--navy);
+}
+.sw-track:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 9999px;
+}
+.sw-track:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.sw-thumb {
+  pointer-events: none;
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--bg);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.sw-thumb-inner {
+  width: 20px;
+  height: 20px;
+}
+.sw-thumb-inner.squish-left {
+  margin-left: 4px;
+}
+.sw-thumb-inner.squish-right {
+  margin-right: 4px;
+}
+.sw-label {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--fg);
+}
+.auth-agree {
+  align-items: flex-start;
+}
+.auth-agree .sw-label {
+  color: var(--mut);
+  padding-top: 4px;
+}
