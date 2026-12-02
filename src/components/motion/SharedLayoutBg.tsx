@@ -1,0 +1,150 @@
+// Adapted from beui.dev/components/motion/shared-layout-bg. Behaviour is
+// unchanged; Tailwind classes are replaced with `.slb-*` classes in index.css.
+import { AnimatePresence, type HTMLMotionProps, motion, useReducedMotion, type Variants } from 'motion/react';
+import {
+  Children,
+  cloneElement,
+  type FocusEvent,
+  forwardRef,
+  type HTMLAttributes,
+  isValidElement,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  useId,
+  useRef,
+  useState,
+} from 'react';
+import { cn } from '../../lib/cn';
+import { SPRING_LAYOUT } from '../../lib/ease';
+
+export interface SharedLayoutBgProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+  children: ReactNode;
+  /** Semantic container used for the children. */
+  as?: 'div' | 'ul';
+  /** Class applied to the moving pill. Defaults to a subtle tint. */
+  pillClassName?: string;
+  /** Horizontal inset of the pill relative to each row (px). Default 20. */
+  inset?: number;
+  /** Optional positioning override for the pill wrapper inside each item. */
+  pillContainerClassName?: string;
+}
+
+const variants: Variants = {
+  initial: { opacity: 0, filter: 'blur(6px)' },
+  animate: { opacity: 1, filter: 'blur(0px)' },
+  exit: (isActive: boolean) => (!isActive ? { opacity: 0, filter: 'blur(6px)' } : {}),
+};
+
+const reducedVariants: Variants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: (isActive: boolean) => (!isActive ? { opacity: 0 } : {}),
+};
+
+/** A list whose rows share one hover/focus pill that glides between them. */
+export const SharedLayoutBg = forwardRef<HTMLElement, SharedLayoutBgProps>(function SharedLayoutBg(
+  { children, as = 'div', className, onMouseLeave, onBlur, pillClassName, pillContainerClassName, inset = 20, ...props },
+  forwardedRef,
+) {
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const uid = useId();
+  const reduce = useReducedMotion();
+  // Focus leaving the list only clears the pill when the pointer is not
+  // still resting on an item.
+  const hovering = useRef(false);
+
+  const renderedChildren = Children.toArray(children)
+    .filter(isValidElement)
+    .map((child, index) => {
+      const el = child as ReactElement<{
+        className?: string;
+        onMouseEnter?: (event: MouseEvent<HTMLElement>) => void;
+        onFocus?: (event: FocusEvent<HTMLElement>) => void;
+        children?: ReactNode;
+      }>;
+      const childKey = el.key ? String(el.key) : `item-${index}`;
+      return cloneElement(
+        el,
+        {
+          key: childKey,
+          className: cn('slb-row', el.props.className),
+          onMouseEnter: (event: MouseEvent<HTMLElement>) => {
+            el.props.onMouseEnter?.(event);
+            hovering.current = true;
+            setActiveId(childKey);
+          },
+          // Focus bubbles in React, so a link or button anywhere inside the
+          // item brings the pill to it for keyboard users too.
+          onFocus: (event: FocusEvent<HTMLElement>) => {
+            el.props.onFocus?.(event);
+            setActiveId(childKey);
+          },
+        },
+        <>
+          <AnimatePresence custom={activeId !== null}>
+            {activeId !== null ? (
+              <motion.div
+                variants={reduce ? reducedVariants : variants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                custom={activeId !== null}
+                className={cn('slb-pill-wrap', pillContainerClassName)}
+                style={{ left: -inset, right: -inset }}
+              >
+                {activeId === childKey ? (
+                  <motion.div
+                    layoutId={`shared-bg-${uid}`}
+                    transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
+                    className={cn('slb-pill', pillClassName)}
+                  />
+                ) : null}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+          <div className="slb-item">{el.props.children}</div>
+        </>,
+      );
+    });
+
+  const handleMouseLeave = (event: MouseEvent<HTMLElement>) => {
+    hovering.current = false;
+    // Keep the pill on a focused item so keyboard position stays visible.
+    if (!event.currentTarget.contains(document.activeElement)) setActiveId(null);
+    onMouseLeave?.(event);
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLElement>) => {
+    const next = event.relatedTarget;
+    if (!hovering.current && !(next instanceof Node && event.currentTarget.contains(next))) setActiveId(null);
+    onBlur?.(event);
+  };
+
+  // layoutRoot scopes the pill's layout projection to this list, so fixed or
+  // scrolled ancestors can't smear scroll offsets into its movement.
+  return as === 'ul' ? (
+    <motion.ul
+      {...(props as HTMLMotionProps<'ul'>)}
+      ref={forwardedRef as Ref<HTMLUListElement>}
+      layoutRoot
+      onMouseLeave={handleMouseLeave}
+      onBlur={handleBlur}
+      className={cn('slb', className)}
+    >
+      {renderedChildren}
+    </motion.ul>
+  ) : (
+    <motion.div
+      {...(props as HTMLMotionProps<'div'>)}
+      ref={forwardedRef as Ref<HTMLDivElement>}
+      layoutRoot
+      onMouseLeave={handleMouseLeave}
+      onBlur={handleBlur}
+      className={cn('slb', className)}
+    >
+      {renderedChildren}
+    </motion.div>
+  );
+});

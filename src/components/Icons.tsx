@@ -225,3 +225,25 @@ export const PauseIcon = (p: P) => (
     <rect x="14" y="4.5" width="4" height="15" rx="1" />
   </svg>
 );
+export const ChevronRightIcon = (p: P) => (
+  <svg {...base(p)} width={14} height={14} strokeWidth={2.2}>
+    <path d="M9 6l6 6-6 6" />
+  </svg>
+);
+export const MenuIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+);
+export const CloseIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </svg>
+);
+/** A panel with its left column marked: collapses or expands the sidebar. */
+export const SidebarIcon = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+    <path d="M9.5 4.5v15" />
+  </svg>
+);
