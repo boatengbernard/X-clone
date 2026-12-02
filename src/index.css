@@ -2160,3 +2160,47 @@ a.user-name:hover {
 .xc-chip-action.disabled {
   opacity: 0.5;
 }
+.xc-trailing {
+  display: inline-flex;
+  align-items: center;
+  padding-right: 10px;
+  color: var(--mut);
+}
+.xc-button:has(.xc-label) .xc-trailing {
+  margin-left: -6px;
+}
+/* Post response pills (Amen, Praying) built on ExpandableButton. */
+.xc-button.pill-x {
+  height: 34px;
+  min-width: 34px;
+  padding: 0 2px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.xc-button.pill-x .xc-icon {
+  width: 30px;
+  height: 30px;
+}
+.xc-button.pill-x .xc-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.xc-button.pill-x .xc-label {
+  padding-right: 10px;
+}
+.xc-button.pill-x.amen.active {
+  background: var(--gold-soft);
+  border-color: transparent;
+  color: var(--amen);
+}
+.xc-button.pill-x.praying.active {
+  background: var(--pray-soft);
+  border-color: transparent;
+  color: var(--pray);
+}
+.xc-button.pill-x.active .xc-trailing {
+  color: inherit;
+}
+.xc-button.pill-x.active .xc-icon svg {
+  animation: pop 0.3s ease;
+}

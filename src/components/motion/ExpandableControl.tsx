@@ -45,6 +45,8 @@ export interface ExpandableButtonProps
   icon: ReactNode;
   /** Text revealed beside the icon when expanded. A string also names the button. */
   label: ReactNode;
+  /** Always-visible content after the label, such as a count. */
+  trailing?: ReactNode;
 }
 
 export interface ExpandableChipProps extends ExpandableStateProps {
@@ -87,6 +89,7 @@ function useExpandableState({ expanded, defaultExpanded = false, onExpandedChang
 export function ExpandableButton({
   icon,
   label,
+  trailing,
   expanded,
   defaultExpanded,
   onExpandedChange,
@@ -114,7 +117,8 @@ export function ExpandableButton({
         layout
         type={type}
         aria-label={ariaLabel ?? (typeof label === 'string' ? label : undefined)}
-        aria-expanded={isExpanded}
+        // A toggle (aria-pressed passed in) reports pressed state, not expanded.
+        aria-expanded={props['aria-pressed'] === undefined ? isExpanded : undefined}
         disabled={disabled}
         className={cn('xc-button', className)}
         style={{ ...props.style, borderRadius: 9999 }}
@@ -142,6 +146,11 @@ export function ExpandableButton({
             </motion.span>
           ) : null}
         </AnimatePresence>
+        {trailing != null && (
+          <motion.span layout="position" className="xc-trailing" aria-hidden="true" transition={transition}>
+            {trailing}
+          </motion.span>
+        )}
       </motion.button>
     </motion.span>
   );

@@ -8,6 +8,7 @@ import { Composer } from './Composer';
 import { ConfirmDialog, ReportDialog } from './Dialogs';
 import { AmenIcon, CandleIcon, MoreIcon, PassIcon, ReplyIcon, RepostIcon } from './Icons';
 import { Modal } from './Modal';
+import { ExpandableButton } from './motion/ExpandableControl';
 import { JournalSheet, MoreSheet, PassSheet } from './PostSheets';
 import { VideoCard } from './VideoCard';
 
@@ -117,17 +118,29 @@ export function PostCard({ post, repostedBy, detail, showThreadLine, showWhy }: 
           {showWhy && !post.replyToId && <div className="why">Why you see this: {whyYouSee(post, me, author, replyTraditions)}</div>}
 
           <div className="post-actions">
-            <button className={`pill-btn amen ${amened ? 'active' : ''}`} aria-pressed={amened} onClick={stop(() => dispatch({ type: 'amen', postId: post.id }))}>
-              <AmenIcon filled={amened} />
-              <span className="pill-word">Amen</span>
-              {post.amens.length > 0 && <span className="pill-count">{post.amens.length}</span>}
-            </button>
+            <ExpandableButton
+              className={`pill-x amen ${amened ? 'active' : ''}`}
+              icon={<AmenIcon filled={amened} />}
+              label="Amen"
+              trailing={post.amens.length > 0 ? post.amens.length : null}
+              aria-label={`Amen${post.amens.length ? `, ${post.amens.length}` : ''}`}
+              aria-pressed={amened}
+              expanded={amened}
+              onClick={(e) => e.stopPropagation()}
+              onExpandedChange={() => dispatch({ type: 'amen', postId: post.id })}
+            />
             {showPraying && (
-              <button className={`pill-btn praying ${praying ? 'active' : ''}`} aria-pressed={praying} onClick={stop(() => dispatch({ type: 'praying', postId: post.id }))}>
-                <CandleIcon filled={praying} />
-                <span className="pill-word">Praying</span>
-                {post.praying.length > 0 && <span className="pill-count">{post.praying.length}</span>}
-              </button>
+              <ExpandableButton
+                className={`pill-x praying ${praying ? 'active' : ''}`}
+                icon={<CandleIcon filled={praying} />}
+                label="Praying"
+                trailing={post.praying.length > 0 ? post.praying.length : null}
+                aria-label={`Praying${post.praying.length ? `, ${post.praying.length}` : ''}`}
+                aria-pressed={praying}
+                expanded={praying}
+                onClick={(e) => e.stopPropagation()}
+                onExpandedChange={() => dispatch({ type: 'praying', postId: post.id })}
+              />
             )}
             <button className="pill-btn reply" aria-label={`Reply, ${replies.length} ${replies.length === 1 ? 'reply' : 'replies'}`} onClick={stop(() => setDialog('reply'))}>
               <ReplyIcon />
