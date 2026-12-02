@@ -4,7 +4,7 @@ import { chooseGuide, findOpenCircle, pickName } from './matching.ts';
 import { planById } from './plans.ts';
 import { nextDay } from './progress.ts';
 import { mentionsCrisis } from './safety.ts';
-import type { Circle, CirclePrefs, CircleView, Membership, MessageKind } from './types.ts';
+import type { Circle, CirclePrefs, CircleView, Membership, MessageKind, VoiceClip } from './types.ts';
 
 export const MAX_MESSAGE = 600;
 
@@ -12,7 +12,7 @@ export type CircleAction =
   | { type: 'circleJoin'; planId: string; prefs: CirclePrefs; today: DateStr }
   | { type: 'circleSettings'; prefs: CirclePrefs }
   | { type: 'circleRead'; day: number; today: DateStr; share: string }
-  | { type: 'circleMessage'; kind: MessageKind; text: string }
+  | { type: 'circleMessage'; kind: MessageKind; text: string; voice?: VoiceClip }
   | { type: 'circlePray' | 'circleReport'; messageId: string }
   | { type: 'circleLeave' }
   | { type: 'circleNext'; planId: string; today: DateStr }
@@ -123,9 +123,12 @@ export function circleReducer(state: AppState, action: CircleAction, meId: strin
 
     case 'circleMessage': {
       const text = action.text.trim().slice(0, MAX_MESSAGE);
-      if (!text) return state;
+      const voice = action.voice && action.voice.durationMs > 0
+        ? { id: action.voice.id, durationMs: Math.round(action.voice.durationMs), peaks: action.voice.peaks.slice(0, 64) }
+        : undefined;
+      if (!text && !voice) return state;
       circleMessages.push({
-        id: uid('cm'), circleId: circle.id, userId: meId, kind: action.kind, text,
+        id: uid('cm'), circleId: circle.id, userId: meId, kind: action.kind, text, ...(voice ? { voice } : {}),
         createdAt: new Date().toISOString(), prayers: [], flagged: mentionsCrisis(text), reports: [],
       });
       return done();

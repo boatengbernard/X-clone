@@ -203,3 +203,25 @@ export const SendIcon = (p: P) => (
     <path d="M2 21a7 7 0 0 1 12.5-4.3M17 14v6M14 17h6" />
   </svg>
 );
+export const MicIcon = (p: P) => (
+  <svg {...base(p)} width={16} height={16}>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+  </svg>
+);
+export const CheckIcon = (p: P) => (
+  <svg {...base(p)} width={16} height={16} strokeWidth={2.2}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+);
+export const ArrowUpIcon = (p: P) => (
+  <svg {...base(p)} width={16} height={16} strokeWidth={2.2}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </svg>
+);
+export const PauseIcon = (p: P) => (
+  <svg {...base(p)} width={16} height={16} fill="currentColor" stroke="none">
+    <rect x="6" y="4.5" width="4" height="15" rx="1" />
+    <rect x="14" y="4.5" width="4" height="15" rx="1" />
+  </svg>
+);
