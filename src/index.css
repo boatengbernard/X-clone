@@ -2041,3 +2041,122 @@ a.user-name:hover {
   outline: 0;
   border-color: var(--gold);
 }
+
+/* ---------- Expandable control (components/motion/ExpandableControl.tsx) ---------- */
+.xc-wrap {
+  display: inline-flex;
+}
+.xc-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  min-width: 44px;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.xc-button:hover {
+  background: var(--hover);
+}
+.xc-button:focus-visible,
+.xc-chip:has(:focus-visible) {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.xc-button:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+.xc-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+}
+.xc-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  white-space: nowrap;
+  padding-right: 12px;
+}
+.xc-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 14px;
+}
+.xc-chip-label {
+  height: 100%;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.xc-chip-label.expanded {
+  padding-right: 4px;
+}
+.xc-chip-label:focus-visible,
+.xc-chip-action:focus-visible {
+  outline: 0;
+}
+.xc-chip-label:disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+.xc-chip-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 0;
+  height: 40px;
+  overflow: hidden;
+}
+.xc-chip-slot.expanded {
+  width: 32px;
+}
+.xc-chip-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--mut);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.xc-chip-action:hover {
+  color: var(--fg);
+}
+.xc-chip-action:disabled {
+  pointer-events: none;
+}
+.xc-chip-action.disabled {
+  opacity: 0.5;
+}
