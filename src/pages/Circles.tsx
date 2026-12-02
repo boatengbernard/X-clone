@@ -6,6 +6,7 @@ import { mentionsCrisis } from '../circles/safety';
 import type { CircleMessage, CircleView, MessageKind, VoiceClip } from '../circles/types';
 import { canRecord, loadVoice, MAX_VOICE_SECONDS, saveVoice, useVoiceRecorder, voiceId } from '../circles/voice';
 import { PauseIcon, PlayIcon } from '../components/Icons';
+import { AvatarGroup } from '../components/motion/AvatarGroup';
 import { VoiceNote } from '../components/motion/VoiceNote';
 import { Avatar } from '../components/Avatar';
 import { PageHeader } from '../components/PageHeader';
@@ -158,9 +159,12 @@ function CircleHome({ view, onRead, toast, onDismissToast, justJoined }: {
       {toast?.crisis && <div className="pad"><CrisisHelp /></div>}
 
       <div className="circle-body">
-        <div className="stackavatars" aria-label={`Members: ${members.map((m) => m.user.name).join(', ')}`}>
-          {members.slice(0, 8).map((m) => <Avatar key={m.user.id} user={m.user} size={30} />)}
-        </div>
+        <AvatarGroup
+          className="circle-members"
+          members={members.map((m) => ({ id: m.user.id, name: m.user.id === me.id ? `${m.user.name} (you)` : m.user.name, color: m.user.avatarColor, href: `#/${m.user.handle}` }))}
+          max={5}
+          label={`Members of ${circle.name}`}
+        />
 
         {justJoined && (
           <div className="note warm">
