@@ -1,7 +1,10 @@
 import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react';
 import { circleReducer, circleViewFor, isCircleAction, type CircleAction } from './circles/reducer';
 import { sampleCircles } from './circles/seed';
-import { createSeedState } from './data/seed';
+import { createSeedState, sampleMoments } from './data/seed';
+import { pruneMoments } from './moments';
+import { cleanPollOptions } from './polls';
+import type { VoiceClip } from './circles/types';
 import type { AppState, Notification, NotificationKind, Post, PostKind, Stance, ThemeChoice, Tradition, User } from './types';
 
 const STORAGE_KEY = 'selah-state-v1';
@@ -18,7 +21,12 @@ type Action =
   | { type: 'signup'; account: NewAccount }
   | { type: 'login'; userId: string }
   | { type: 'logout' }
-  | { type: 'post'; kind: PostKind; text: string; verse?: string; stance?: Stance; replyToId?: string }
+  | { type: 'post'; kind: PostKind; text: string; verse?: string; stance?: Stance; replyToId?: string; poll?: string[] }
+  | { type: 'answer'; postId: string; text: string }
+  | { type: 'unanswer'; postId: string }
+  | { type: 'vote'; postId: string; option: number }
+  | { type: 'moment'; date: string; text: string; voice?: VoiceClip }
+  | { type: 'deleteMoment'; momentId: string }
   | { type: 'delete'; postId: string }
   | { type: 'amen' | 'praying' | 'repost'; postId: string }
   | { type: 'bookmark'; postId: string }
@@ -84,6 +92,10 @@ export function reducer(state: AppState, action: Action): AppState {
         praying: [],
         reposts: [],
       };
+      if (action.kind === 'question' && !action.replyToId) {
+        const options = cleanPollOptions(action.poll);
+        if (options) post.poll = { options, votes: {} };
+      }
       const parent = action.replyToId ? state.posts[action.replyToId] : undefined;
       return {
         ...state,
@@ -121,6 +133,49 @@ export function reducer(state: AppState, action: Action): AppState {
         notifications: adding ? notify(state, action.type, post.authorId, post.id) : state.notifications,
       };
     }
+    case 'answer': {
+      const post = state.posts[action.postId];
+      const text = action.text.trim().slice(0, 500);
+      if (!post || post.authorId !== me || post.kind !== 'prayer' || post.replyToId || !text) return state;
+      const first = !post.answered;
+      const answered = { text, at: first ? new Date().toISOString() : post.answered!.at };
+      let notifications = state.notifications;
+      // Everyone who prayed hears the news, once, when it is first shared.
+      if (first) for (const id of new Set(post.praying)) notifications = notify({ ...state, notifications }, 'answered', id, post.id);
+      return { ...state, posts: { ...state.posts, [post.id]: { ...post, answered } }, notifications };
+    }
+    case 'unanswer': {
+      const post = state.posts[action.postId];
+      if (!post || post.authorId !== me || !post.answered) return state;
+      const rest = { ...post };
+      delete rest.answered;
+      return {
+        ...state,
+        posts: { ...state.posts, [post.id]: rest },
+        notifications: state.notifications.filter((n) => !(n.kind === 'answered' && n.postId === post.id)),
+      };
+    }
+    case 'vote': {
+      const post = state.posts[action.postId];
+      if (!post?.poll || action.option < 0 || action.option >= post.poll.options.length) return state;
+      const votes = { ...post.poll.votes };
+      // Tapping your own choice again takes the vote back.
+      if (votes[me] === action.option) delete votes[me];
+      else votes[me] = action.option;
+      return { ...state, posts: { ...state.posts, [post.id]: { ...post, poll: { ...post.poll, votes } } } };
+    }
+    case 'moment': {
+      const text = action.text.trim().slice(0, 280);
+      const voice = action.voice && action.voice.durationMs > 0 ? action.voice : undefined;
+      if (!text && !voice) return state;
+      const all = state.moments ?? [];
+      const existing = all.find((m) => m.authorId === me && m.date === action.date);
+      // One moment a day: sharing again replaces it.
+      const moment = { id: existing?.id ?? uid('m'), authorId: me, date: action.date, text, voice, createdAt: existing?.createdAt ?? new Date().toISOString() };
+      return { ...state, moments: [moment, ...all.filter((m) => m !== existing)] };
+    }
+    case 'deleteMoment':
+      return { ...state, moments: (state.moments ?? []).filter((m) => !(m.id === action.momentId && m.authorId === me)) };
     case 'bookmark':
       return { ...state, bookmarks: { ...state.bookmarks, [me]: toggle(state.bookmarks[me] ?? [], action.postId) } };
     case 'keep': {
@@ -176,12 +231,18 @@ function withCircles(state: AppState): AppState {
   return { ...state, users, ...(allThere ? sample : { circles: [], memberships: [], circleMessages: [] }) };
 }
 
+/** Data saved before Verse of the Day gets today's sample moments; old moments are cleared out. */
+function withMoments(state: AppState): AppState {
+  if (!Array.isArray(state.moments)) return { ...state, moments: sampleMoments(state.users) };
+  return { ...state, moments: pruneMoments(state.moments) };
+}
+
 function load(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as AppState;
-      if (parsed.version === 1) return withCircles(parsed);
+      if (parsed.version === 1) return withMoments(withCircles(parsed));
     }
   } catch {
     /* storage unavailable: fall back to the sample content */

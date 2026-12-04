@@ -86,7 +86,8 @@ export function whyYouSee(post: Post, me: User, author: User, replyTraditions: n
   else if (me.following.includes(author.id)) reasons.push('From someone you follow');
   if (replyTraditions >= 3) reasons.push(`${replyTraditions} traditions are discussing this`);
   if (post.kind === 'devotion') reasons.push('A devotion');
-  if (post.kind === 'prayer') reasons.push('A prayer request');
+  if (post.kind === 'prayer') reasons.push(post.answered ? 'An answered prayer' : 'A prayer request');
+  if (post.poll) reasons.push('A poll across traditions');
   if (author.id !== me.id && author.tradition !== me.tradition && reasons.length < 2) reasons.push(`A view from the ${author.tradition} tradition`);
   if (reasons.length === 0) reasons.push('Recent');
   return reasons.slice(0, 2).join(' · ');
@@ -94,7 +95,9 @@ export function whyYouSee(post: Post, me: User, author: User, replyTraditions: n
 
 /** Gathered ranking: public formula. Recency, plus a lift for devotions, prayer and cross-tradition conversation. */
 export function gatheredScore(post: Post, replyTraditions: number, followed: boolean): number {
-  const hours = (Date.now() - new Date(post.createdAt).getTime()) / 3_600_000;
+  // An answered prayer counts as new again from the moment the answer is shared.
+  const since = post.answered && post.answered.at > post.createdAt ? post.answered.at : post.createdAt;
+  const hours = (Date.now() - new Date(since).getTime()) / 3_600_000;
   const recency = 1 / (1 + hours / 12);
   const kindLift = post.kind === 'devotion' ? 1.5 : post.kind === 'prayer' ? 1.4 : post.kind === 'question' ? 1.2 : 1;
   const conversationLift = 1 + 0.25 * Math.min(replyTraditions, 4);

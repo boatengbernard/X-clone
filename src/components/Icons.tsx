@@ -247,3 +247,16 @@ export const SidebarIcon = (p: P) => (
     <path d="M9.5 4.5v15" />
   </svg>
 );
+/** Raised hands: an answered prayer. */
+export const AnsweredIcon = ({ filled, ...p }: P) => (
+  <svg {...base(p)} fill={filled ? 'currentColor' : 'none'}>
+    <path d="M7 21v-5.5L4.2 9.8a1.4 1.4 0 0 1 2.5-1.3L9 12V4.5a1.3 1.3 0 0 1 2.6 0V13M17 21v-5.5l2.8-5.7a1.4 1.4 0 0 0-2.5-1.3L15 12V4.5a1.3 1.3 0 0 0-2.6 0" />
+  </svg>
+);
+/** The sun on the horizon: Verse of the Day. */
+export const DawnIcon = ({ filled, ...p }: P) => (
+  <svg {...base(p)}>
+    <path d="M7 17a5 5 0 0 1 10 0" fill={filled ? 'currentColor' : 'none'} />
+    <path d="M3 17h18M5 21h14M12 5v3M5.6 9.6l1.8 1.8M18.4 9.6l-1.8 1.8M2.5 13.5H5M19 13.5h2.5" />
+  </svg>
+);

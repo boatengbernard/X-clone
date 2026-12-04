@@ -16,6 +16,9 @@ This repository holds the **Selah web app**, built with React 19, TypeScript and
 - **"Why you see this"** appears on every post in the feed.
 - **Post types:** post, devotion (with a Bible passage), question, prayer request.
 - **Reactions:** *Amen*, *Praying* (on devotions and prayer requests), repost, bookmark, copy link.
+- **Answered prayers.** On your own prayer request, choose **⋯ → Mark as answered** (or the button on the post's page) and write what happened. Everyone who tapped *Praying* gets one notification. The post shows an *Answered* label and your update, rises in Gathered as if new, and appears in the **Answered** tab on your profile. You can edit the update or choose *Not answered yet*.
+- **Polls on questions.** Add 2–4 choices to a Question. Results stay hidden until you vote (or tap *See results*), so early answers don't steer everyone else. Tap **By tradition** to see how each church tends to answer. Tap your choice again to take your vote back.
+- **Verse of the Day.** Everyone gets the same passage and one question each day (sidebar, or the strip at the top of Home). Answer in a line or two, or with a voice note. Other people's answers open once you've shared yours, and they clear at midnight. There are no view or like counts.
 - **Disagree well.** Replies can be labelled *Agree*, *Adding nuance*, *Respectfully differ* or *Question*. On a conversation page you can filter replies by tradition to hear one voice at a time.
 - **Sermons that load only when you tap play.** Paste a YouTube, Instagram, X, TikTok or Snapchat link. YouTube, Instagram and TikTok can play inside Selah after a tap. Every link also has an "Open on …" button.
 - **Report** mocking, abuse, harassment or spam. A reported post is hidden for the person who reported it.
@@ -30,7 +33,7 @@ This repository holds the **Selah web app**, built with React 19, TypeScript and
 ```
 score = recency × kind lift × conversation lift × follow lift
 
-recency           = 1 / (1 + hours_old / 12)
+recency           = 1 / (1 + hours_old / 12)   (an answered prayer counts from when it was answered)
 kind lift         = devotion 1.5 · prayer 1.4 · question 1.2 · post 1.0
 conversation lift = 1 + 0.25 × (number of traditions replying, max 4)
 follow lift       = 1.2 if you follow the author, else 1.0
@@ -74,7 +77,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # type-check and build into dist/
 npm run lint
-npm test         # Reading Circles rules and store actions
+npm test         # Reading Circles, answered prayers, polls, Verse of the Day and store actions
 ```
 
 To look around without signing up, choose **Log in → Look around with the demo account**. To restore the sample content, go to **Profile → Edit profile → Reset all data**.
@@ -88,9 +91,11 @@ src/
   store.tsx          state, actions and localStorage persistence; password hashing
   types.ts           User, Post, traditions, stances
   utils.tsx          ranking, "why you see this", link and video detection
+  polls.ts           poll choice cleaning and tallies by tradition
+  moments.ts         Verse of the Day rotation and moment rules
   data/seed.ts       sample members and conversations
   components/        Layout, PostCard, Composer, VideoCard, dialogs …
-  pages/             Auth, Welcome, Home, Explore, PostDetail, Profile, Notifications, Bookmarks
+  pages/             Auth, Welcome, Home, Today, Explore, PostDetail, Profile, Notifications, Journal
 ```
 
 ## Landing page
