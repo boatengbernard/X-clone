@@ -12,8 +12,8 @@ import { useStore } from '../store';
 import { TRADITIONS, type Tradition, type User } from '../types';
 import { Empty, type FeedItem } from './Home';
 
-type Tab = 'posts' | 'devotions' | 'replies' | 'amens';
-const TAB_LABEL: Record<Tab, string> = { posts: 'Posts', devotions: 'Devotions', replies: 'Replies', amens: 'Amens' };
+type Tab = 'posts' | 'devotions' | 'answered' | 'replies' | 'amens';
+const TAB_LABEL: Record<Tab, string> = { posts: 'Posts', devotions: 'Devotions', answered: 'Answered', replies: 'Replies', amens: 'Amens' };
 
 export function Profile({ handle }: { handle: string }) {
   const { state, me, userByHandle } = useStore();
@@ -27,6 +27,7 @@ export function Profile({ handle }: { handle: string }) {
     const plain = (list: typeof all) => list.map((post) => ({ post, key: post.id }));
     if (tab === 'amens') return plain(all.filter((p) => p.amens.includes(user.id)));
     if (tab === 'replies') return plain(all.filter((p) => p.authorId === user.id && p.replyToId));
+    if (tab === 'answered') return plain(all.filter((p) => p.authorId === user.id && p.answered));
     if (tab === 'devotions') return plain(all.filter((p) => p.authorId === user.id && p.kind === 'devotion'));
     return all.flatMap((post): FeedItem[] => {
       if (post.authorId === user.id && !post.replyToId) return [{ post, key: post.id }];
@@ -111,7 +112,14 @@ export function Profile({ handle }: { handle: string }) {
         ))}
       </div>
       {items.length === 0 ? (
-        <Empty title={`No ${TAB_LABEL[tab].toLowerCase()} yet`} body={isMe ? 'When you share, it will show up here.' : 'When they share, it will show up here.'} />
+        tab === 'answered' ? (
+          <Empty
+            title="No answered prayers yet"
+            body={isMe ? 'When a prayer request of yours is answered, open it and choose “Mark as answered” to tell everyone who prayed.' : 'Answered prayer requests will show up here.'}
+          />
+        ) : (
+          <Empty title={`No ${TAB_LABEL[tab].toLowerCase()} yet`} body={isMe ? 'When you share, it will show up here.' : 'When they share, it will show up here.'} />
+        )
       ) : (
         items.map((i) => <PostCard key={i.key} post={i.post} repostedBy={i.repostedBy} />)
       )}

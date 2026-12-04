@@ -3121,3 +3121,346 @@ a.user-name:hover {
     gap: 8px;
   }
 }
+
+/* ---------- Answered prayers ---------- */
+.kind-answered {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--share);
+}
+.answered-note {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--share-soft);
+  border-left: 3px solid var(--share);
+  display: grid;
+  gap: 4px;
+}
+.answered-note p {
+  margin: 0;
+}
+.answered-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--share);
+}
+.answered-text {
+  font-family: var(--serif);
+  font-size: 16.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.answer-prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  border: 1px dashed var(--share);
+  color: var(--share);
+  font-weight: 600;
+  font-size: 14px;
+}
+.answer-prompt:hover {
+  background: var(--share-soft);
+}
+.answer-undo {
+  margin-right: auto;
+}
+.notif-answered {
+  color: var(--share);
+}
+
+/* ---------- Polls ---------- */
+.poll {
+  margin-top: 10px;
+  display: grid;
+  gap: 8px;
+  cursor: default;
+}
+.poll-choices,
+.poll-results {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.poll-choice {
+  padding: 9px 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 14.5px;
+  text-align: center;
+}
+.poll-choice:hover {
+  background: var(--gold-soft);
+}
+.poll-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  text-align: left;
+  font-size: 14.5px;
+}
+.poll-bar:hover .poll-fill {
+  filter: brightness(0.97);
+}
+.poll-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--mut) 16%, transparent);
+  transition: width 0.35s ease;
+}
+.poll-bar.chosen .poll-fill {
+  background: var(--gold-soft);
+}
+.poll-label,
+.poll-pct {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.poll-bar.chosen .poll-label,
+.poll-bar.chosen .poll-pct {
+  font-weight: 600;
+}
+.poll-pct {
+  font-variant-numeric: tabular-nums;
+}
+.poll-foot {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.poll-split {
+  display: grid;
+  gap: 8px;
+}
+.poll-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.poll-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.poll-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.poll-trad {
+  display: grid;
+  grid-template-columns: minmax(90px, 34%) 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.poll-stack {
+  display: flex;
+  height: 14px;
+  border-radius: 9999px;
+  overflow: hidden;
+  gap: 2px;
+}
+.poll-stack i {
+  flex-basis: 0;
+}
+.poll-c0 { background: var(--gold); }
+.poll-c1 { background: var(--share); }
+.poll-c2 { background: var(--pray); }
+.poll-c3 { background: #5a4a8a; }
+:root[data-theme='dark'] .poll-c3 { background: #a99be0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .poll-c3 { background: #a99be0; } }
+.poll-editor {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}
+.poll-editor-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.poll-editor-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+}
+.poll-editor-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.poll-add {
+  font-size: 13.5px;
+  text-align: left;
+}
+
+/* ---------- Verse of the Day ---------- */
+.today-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 16px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--gold-soft);
+  color: var(--fg);
+  text-decoration: none;
+}
+.today-strip > svg {
+  flex-shrink: 0;
+  color: var(--gold);
+}
+.today-strip:hover .today-strip-go {
+  text-decoration: underline;
+}
+.today-strip-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.today-strip-ref {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.today-strip-prompt {
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.35;
+}
+.today-strip-go {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold);
+}
+.today-verse {
+  margin: 16px;
+  padding: 22px 20px;
+  border-radius: 18px;
+  background: var(--gold-soft);
+  display: grid;
+  gap: 12px;
+}
+.today-verse blockquote {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.45;
+}
+.today .today-prompt {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.today-compose,
+.today-mine {
+  margin: 0 16px 16px;
+  display: grid;
+  gap: 10px;
+}
+.today .compose-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.today .compose-foot .vn {
+  flex: 1;
+  min-width: 0;
+  margin-inline: 16px;
+}
+.today-locked {
+  margin: 0 16px 16px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px dashed var(--line);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.today-heading {
+  padding: 8px 16px;
+  font-family: var(--serif);
+  border-top: 1px solid var(--line);
+}
+.rc.today h2.today-heading {
+  font-size: 20px;
+  padding-top: 16px;
+}
+.moments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.moments li {
+  border-bottom: 1px solid var(--line);
+}
+.moment {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.today-mine .moment {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.moment-body {
+  flex: 1;
+  min-width: 0;
+}
+.moment-text {
+  font-family: var(--serif);
+  font-size: 16.5px;
+  line-height: 1.45;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.danger-link {
+  color: var(--alert);
+}
+.today .crisis {
+  margin: 0;
+}

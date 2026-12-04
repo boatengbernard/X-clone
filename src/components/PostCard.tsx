@@ -6,10 +6,11 @@ import { findVideo, fullDate, richText, timeAgo, traditionsInReplies, whyYouSee 
 import { Avatar, TraditionTag, UserName } from './Avatar';
 import { Composer } from './Composer';
 import { ConfirmDialog, ReportDialog } from './Dialogs';
-import { AmenIcon, CandleIcon, MoreIcon, PassIcon, ReplyIcon, RepostIcon } from './Icons';
+import { AmenIcon, AnsweredIcon, CandleIcon, MoreIcon, PassIcon, ReplyIcon, RepostIcon } from './Icons';
 import { Modal } from './Modal';
 import { ExpandableButton } from './motion/ExpandableControl';
-import { JournalSheet, MoreSheet, PassSheet } from './PostSheets';
+import { PollView } from './PollView';
+import { AnswerSheet, JournalSheet, MoreSheet, PassSheet } from './PostSheets';
 import { VideoCard } from './VideoCard';
 
 interface Props {
@@ -22,7 +23,7 @@ interface Props {
 
 export function PostCard({ post, repostedBy, detail, showThreadLine, showWhy }: Props) {
   const { state, dispatch, me, repliesTo, myBookmarks, reportedByMe } = useStore();
-  const [dialog, setDialog] = useState<'reply' | 'delete' | 'report' | 'more' | 'journal' | 'pass' | null>(null);
+  const [dialog, setDialog] = useState<'reply' | 'delete' | 'report' | 'more' | 'journal' | 'pass' | 'answer' | null>(null);
   const [toast, setToast] = useState('');
   const [revealed, setRevealed] = useState(false);
   const author = state.users[post.authorId];
@@ -98,6 +99,11 @@ export function PostCard({ post, repostedBy, detail, showThreadLine, showWhy }: 
                   {post.verse ? ` · ${post.verse}` : ''}
                 </span>
               )}
+              {post.answered && (
+                <span className="kind kind-answered">
+                  <AnsweredIcon width={13} height={13} filled /> Answered
+                </span>
+              )}
               {post.stance && <span className={`stance stance-${post.stance}`}>{STANCE_LABEL[post.stance]}</span>}
               {parentAuthor && !showThreadLine && (
                 <span className="muted small">
@@ -113,6 +119,29 @@ export function PostCard({ post, repostedBy, detail, showThreadLine, showWhy }: 
           <div className={`post-text ${detail ? 'post-text-lg' : ''} ${post.kind === 'devotion' || post.kind === 'question' ? 'post-text-serif' : ''}`}>
             {richText(post.text)}
           </div>
+          {post.answered && (
+            <div className="answered-note">
+              <p className="answered-head">
+                <AnsweredIcon width={16} height={16} />
+                <span>
+                  {post.authorId === me.id ? 'You' : author.name.split(' ')[0]} shared an answer · <time dateTime={post.answered.at} title={fullDate(post.answered.at)}>{timeAgo(post.answered.at)}</time>
+                </span>
+              </p>
+              <p className="answered-text">{richText(post.answered.text)}</p>
+              {post.praying.length > 0 && (
+                <p className="muted small">
+                  {post.praying.length} {post.praying.length === 1 ? 'person' : 'people'} prayed{post.praying.includes(me.id) ? ', you among them' : ''}
+                </p>
+              )}
+            </div>
+          )}
+          {post.poll && <PollView post={post} />}
+          {detail && post.kind === 'prayer' && !post.replyToId && !post.answered && post.authorId === me.id && (
+            <button className="answer-prompt" onClick={() => setDialog('answer')}>
+              <AnsweredIcon width={16} height={16} />
+              Has this been answered? Share the news
+            </button>
+          )}
           {video && <VideoCard video={video} />}
           {detail && <div className="muted post-meta">{fullDate(post.createdAt)}</div>}
           {showWhy && !post.replyToId && <div className="why">Why you see this: {whyYouSee(post, me, author, replyTraditions)}</div>}
@@ -203,10 +232,12 @@ export function PostCard({ post, repostedBy, detail, showThreadLine, showWhy }: 
               onJournal={() => setDialog('journal')}
               onReport={() => setDialog('report')}
               onDelete={() => setDialog('delete')}
+              onAnswer={() => setDialog('answer')}
               done={flash}
             />
           )}
           {dialog === 'journal' && <JournalSheet post={post} onClose={() => setDialog(null)} done={flash} />}
+          {dialog === 'answer' && <AnswerSheet post={post} onClose={() => setDialog(null)} done={flash} />}
           {dialog === 'pass' && <PassSheet post={post} onClose={() => setDialog(null)} done={flash} />}
           {dialog === 'report' && <ReportDialog onClose={() => setDialog(null)} onSubmit={(reason) => dispatch({ type: 'report', postId: post.id, reason })} />}
         </div>

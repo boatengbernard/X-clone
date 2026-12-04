@@ -6,7 +6,7 @@ import { drawVerseCard } from '../verseCard';
 import { bibleById } from '../bible';
 import { BiblePicker } from './BiblePicker';
 import { Avatar, TraditionTag } from './Avatar';
-import { FlagIcon, ImageIcon, KeepIcon, LinkIcon, RepostIcon, SearchIcon, SendIcon, TrashIcon } from './Icons';
+import { AnsweredIcon, FlagIcon, ImageIcon, KeepIcon, LinkIcon, RepostIcon, SearchIcon, SendIcon, TrashIcon } from './Icons';
 import { Modal } from './Modal';
 
 const postUrl = (post: Post) => `${location.origin}${location.pathname}#/post/${post.id}`;
@@ -28,6 +28,7 @@ export function MoreSheet({
   onJournal,
   onReport,
   onDelete,
+  onAnswer,
   done,
 }: {
   post: Post;
@@ -35,6 +36,7 @@ export function MoreSheet({
   onJournal: () => void;
   onReport: () => void;
   onDelete: () => void;
+  onAnswer: () => void;
   done: (msg: string) => void;
 }) {
   const { dispatch, me, journalEntry, myBookmarks } = useStore();
@@ -44,6 +46,12 @@ export function MoreSheet({
   return (
     <Modal onClose={onClose} title="More" small>
       <div className="sheet-list">
+        {mine && post.kind === 'prayer' && !post.replyToId && (
+          <button className="sheet-item" onClick={onAnswer}>
+            <AnsweredIcon width={18} height={18} />
+            {post.answered ? 'Edit your answered update' : 'Mark as answered'}
+          </button>
+        )}
         <button className="sheet-item" onClick={onJournal}>
           <KeepIcon filled={kept} />
           {kept ? (hasNote ? 'Edit your journal note' : 'Add a note in your journal') : 'Add to journal'}
@@ -120,6 +128,66 @@ export function JournalSheet({ post, onClose, done }: { post: Post; onClose: () 
           </button>
           <button type="submit" className="btn btn-primary">
             Save to journal
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/** Sharing that a prayer request was answered. Everyone who prayed is told the first time. */
+export function AnswerSheet({ post, onClose, done }: { post: Post; onClose: () => void; done: (msg: string) => void }) {
+  const { dispatch } = useStore();
+  const [text, setText] = useState(post.answered?.text ?? '');
+  const prayed = post.praying.length;
+  return (
+    <Modal onClose={onClose} title={post.answered ? 'Your answered update' : 'Share that it was answered'} small>
+      <form
+        className="dialog-body"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!text.trim()) return;
+          dispatch({ type: 'answer', postId: post.id, text });
+          done(post.answered ? 'Update saved' : prayed ? `Answered 🙌 ${prayed} ${prayed === 1 ? 'person' : 'people'} who prayed will hear the news` : 'Marked as answered 🙌');
+          onClose();
+        }}
+      >
+        <p className="muted small">
+          {post.answered
+            ? 'Change what you shared. People who prayed were already told.'
+            : prayed
+              ? `${prayed} ${prayed === 1 ? 'person' : 'people'} prayed for this. Tell them what happened. It can be a big answer or a small one.`
+              : 'Tell the community what happened. It can be a big answer or a small one.'}
+        </p>
+        <textarea
+          className="journal-input"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Thank you for praying. Here is what happened…"
+          maxLength={500}
+          rows={4}
+          autoFocus
+          aria-label="Answered update"
+        />
+        <div className="dialog-actions">
+          {post.answered && (
+            <button
+              type="button"
+              className="btn btn-outline answer-undo"
+              onClick={() => {
+                dispatch({ type: 'unanswer', postId: post.id });
+                done('No longer marked as answered');
+                onClose();
+              }}
+            >
+              Not answered yet
+            </button>
+          )}
+          <button type="button" className="btn btn-outline" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="btn btn-primary" disabled={!text.trim()}>
+            {post.answered ? 'Save' : 'Share the news'}
           </button>
         </div>
       </form>

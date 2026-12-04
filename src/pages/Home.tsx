@@ -6,6 +6,9 @@ import { useStore } from '../store';
 import type { Post } from '../types';
 import { gatheredScore, traditionsInReplies } from '../utils';
 import { readingReminder } from './circles/shared';
+import { localDate } from '../circles/dates';
+import { DawnIcon } from '../components/Icons';
+import { momentsOn, verseForDate } from '../moments';
 
 export interface FeedItem {
   post: Post;
@@ -78,6 +81,7 @@ export function Home() {
           <b>Today's reading is ready.</b> {reminder} · Open circle →
         </a>
       )}
+      <TodayStrip />
       {needsDevotion ? (
         <div className="devotion-prompt">
           <p className="eyebrow">Begin with a verse</p>
@@ -111,6 +115,28 @@ export function Home() {
         ))
       )}
     </>
+  );
+}
+
+/** The way in to Verse of the Day, at the top of Home. */
+function TodayStrip() {
+  const { state, me } = useStore();
+  const today = localDate();
+  const verse = verseForDate(today);
+  const moments = momentsOn(state.moments, today);
+  const shared = moments.some((m) => m.authorId === me.id);
+  const others = moments.filter((m) => m.authorId !== me.id).length;
+  return (
+    <a className="today-strip" href="#/today">
+      <DawnIcon width={22} height={22} />
+      <span className="today-strip-text">
+        <span className="today-strip-ref">Verse of the Day · {verse.ref}</span>
+        <span className="today-strip-prompt">{shared ? `You answered ✓${others ? ` · ${others} other${others === 1 ? '' : 's'} shared` : ''}` : verse.prompt}</span>
+      </span>
+      <span className="today-strip-go" aria-hidden="true">
+        {shared ? 'Open' : 'Answer'} →
+      </span>
+    </a>
   );
 }
 

@@ -26,7 +26,7 @@ import {
 import { Avatar, TraditionTag } from './Avatar';
 import { Composer } from './Composer';
 import { FollowButton } from './FollowButton';
-import { BellIcon, CirclesIcon, CloseIcon, HomeIcon, JournalIcon, Logo, LogoutIcon, MenuIcon, MoonIcon, SearchIcon, SidebarIcon, SunIcon, UserIcon } from './Icons';
+import { BellIcon, CirclesIcon, CloseIcon, DawnIcon, HomeIcon, JournalIcon, Logo, LogoutIcon, MenuIcon, MoonIcon, SearchIcon, SidebarIcon, SunIcon, UserIcon } from './Icons';
 import { Modal } from './Modal';
 
 export function Wordmark() {
@@ -57,7 +57,7 @@ function initialSidebarOpen() {
   return window.matchMedia('(min-width: 1261px)').matches;
 }
 
-type NavItem = { key: string; label: string; href: string; Icon: (p: SVGProps<SVGSVGElement> & { filled?: boolean }) => ReactNode; badge?: number };
+type NavItem = { key: string; label: string; href: string; Icon: (p: SVGProps<SVGSVGElement> & { filled?: boolean }) => ReactNode; badge?: number; desktopOnly?: boolean };
 
 export function Layout({ children, active }: { children: ReactNode; active: string }) {
   const { state, me, myNotifications } = useStore();
@@ -68,6 +68,8 @@ export function Layout({ children, active }: { children: ReactNode; active: stri
 
   const nav: NavItem[] = [
     { key: 'home', label: 'Home', href: '#/home', Icon: HomeIcon },
+    // On phones the Home screen links to it instead, to keep the bottom bar short.
+    { key: 'today', label: 'Verse of the Day', href: '#/today', Icon: DawnIcon, desktopOnly: true },
     { key: 'explore', label: 'Explore', href: '#/explore', Icon: SearchIcon },
     { key: 'circles', label: 'Circles', href: '#/circles', Icon: CirclesIcon },
     { key: 'notifications', label: 'Notifications', href: '#/notifications', Icon: BellIcon, badge: unread },
@@ -107,7 +109,7 @@ export function Layout({ children, active }: { children: ReactNode; active: stri
       <RightRail />
 
       <nav className="bottom-nav" aria-label="Mobile">
-        {nav.map(({ key, href, Icon, badge, label }) => (
+        {nav.filter((n) => !n.desktopOnly).map(({ key, href, Icon, badge, label }) => (
           <a key={key} href={href} className={active === key ? 'active' : ''} aria-label={label}>
             <Icon filled={active === key} width={24} height={24} />
             {badge ? <span className="badge">{badge}</span> : null}

@@ -7,6 +7,7 @@ import { Home } from './pages/Home';
 import { Notifications } from './pages/Notifications';
 import { PostDetail } from './pages/PostDetail';
 import { Profile } from './pages/Profile';
+import { Today } from './pages/Today';
 import { Welcome } from './pages/Welcome';
 import { useRoute } from './router';
 import { useStore } from './store';
@@ -27,6 +28,10 @@ export default function App() {
     case 'signup':
       page = <Home />;
       active = 'home';
+      break;
+    case 'today':
+      page = <Today />;
+      active = 'today';
       break;
     case 'explore':
       page = <Explore query={params.get('q') ?? ''} />;

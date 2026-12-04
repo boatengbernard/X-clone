@@ -1,4 +1,4 @@
-import type { CircleData } from './circles/types.ts';
+import type { CircleData, VoiceClip } from './circles/types.ts';
 
 export const TRADITIONS = [
   'Catholic',
@@ -73,9 +73,38 @@ export interface Post {
   amens: string[]; // user ids
   praying: string[]; // user ids
   reposts: string[]; // user ids
+  /** Prayer requests only: the author's update once the prayer was answered. */
+  answered?: AnsweredUpdate;
+  /** Questions only: a poll of 2–4 choices. */
+  poll?: Poll;
 }
 
-export type NotificationKind = 'amen' | 'praying' | 'repost' | 'reply' | 'follow' | 'sent';
+export interface AnsweredUpdate {
+  text: string;
+  at: string; // ISO
+}
+
+export const POLL_MIN = 2;
+export const POLL_MAX = 4;
+export const POLL_OPTION_LIMIT = 60;
+
+export interface Poll {
+  options: string[];
+  /** user id -> index of the option they chose */
+  votes: Record<string, number>;
+}
+
+/** A reply to the Verse of the Day. Others' moments stay hidden until you share your own; they belong to that day only. */
+export interface Moment {
+  id: string;
+  authorId: string;
+  date: string; // local YYYY-MM-DD the verse belongs to
+  text: string;
+  voice?: VoiceClip;
+  createdAt: string;
+}
+
+export type NotificationKind = 'amen' | 'praying' | 'repost' | 'reply' | 'follow' | 'sent' | 'answered';
 
 export interface Notification {
   id: string;
@@ -112,5 +141,7 @@ export interface AppState extends CircleData {
   notifications: Notification[];
   lastSeenNotifications: Record<string, string>; // user id -> ISO
   reports: Report[];
+  /** Verse of the Day moments. Older saved data has none yet. */
+  moments?: Moment[];
   theme: ThemeChoice;
 }

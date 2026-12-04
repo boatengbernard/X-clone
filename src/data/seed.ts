@@ -1,5 +1,6 @@
 import { sampleCircles } from '../circles/seed';
-import type { AppState, Post, User } from '../types';
+import { localDate } from '../circles/dates';
+import type { AppState, Moment, Post, User } from '../types';
 
 const now = Date.now();
 const ago = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
@@ -43,6 +44,9 @@ const posts: Post[] = [
   p({ id: 'p2', authorId: 'u_daniel', text: 'Forty minutes on the prodigal son. The part about the older brother stayed with me all week. Search “prodigal son older brother sermon” on YouTube if you want to go deeper: https://www.youtube.com/results?search_query=prodigal+son+older+brother+sermon', createdAt: ago(300), amens: ['u_kofi', 'u_sam'], reposts: ['u_grace'] }),
   p({ id: 'pr1', authorId: 'u_kofi', kind: 'prayer', text: 'Please pray for my mother, who has surgery on Thursday morning. Thank you, friends.', createdAt: ago(400), amens: ['u_daniel'], praying: ['u_abena', 'u_grace', 'u_maria', 'u_daniel', 'u_nikolai'] }),
   p({ id: 'd3', authorId: 'u_maria', kind: 'devotion', verse: 'Lamentations 3:22-23', text: 'His mercies are new every morning. I needed the word “new” today.', createdAt: ago(720), amens: ['u_nikolai', 'u_sam'] }),
+  p({ id: 'pr2', authorId: 'u_grace', kind: 'prayer', text: 'Asking for prayer: my brother has been out of work for five months and interviews this week for a job he really wants.', createdAt: ago(60 * 24 * 9), praying: ['u_abena', 'u_daniel', 'u_maria', 'u_kofi'], amens: ['u_daniel'], answered: { text: 'He got the job! Starts Monday. Thank you to everyone who prayed. I read every name.', at: ago(90) } }),
+  p({ id: 'q3', authorId: 'u_daniel', kind: 'question', text: 'Quick one for every tradition: how do you pray most often?', createdAt: ago(180), amens: ['u_sam'], poll: { options: ['Written prayers', 'In my own words', 'In silence', 'Through song'], votes: { u_maria: 0, u_nikolai: 0, u_grace: 3, u_kofi: 1, u_sam: 2 } } }),
+  p({ id: 'q3r1', authorId: 'u_nikolai', replyToId: 'q3', stance: 'nuance', text: 'The prayers of the Church first. Then they teach me how to use my own words.', createdAt: ago(160), amens: ['u_maria'] }),
   p({ id: 'q2', authorId: 'u_abena', kind: 'question', text: 'How do you keep a habit of prayer when work gets busy? Looking for practical ideas.', createdAt: ago(1500), amens: ['u_grace'] }),
   p({ id: 'q2r1', authorId: 'u_nikolai', replyToId: 'q2', stance: 'nuance', text: 'The Jesus Prayer. Short enough to pray on the bus, deep enough for a lifetime.', createdAt: ago(1450), amens: ['u_abena'] }),
   p({ id: 'q2r2', authorId: 'u_kofi', replyToId: 'q2', stance: 'agree', text: 'Fixed times. Morning and evening, five minutes each, before the phone comes out.', createdAt: ago(1400), amens: ['u_abena'] }),
@@ -58,12 +62,14 @@ export function createSeedState(): AppState {
     notifications: [
       { id: 'n1', kind: 'amen', actorId: 'u_maria', targetUserId: 'u_abena', postId: 'd2', createdAt: ago(230) },
       { id: 'n2', kind: 'praying', actorId: 'u_nikolai', targetUserId: 'u_abena', postId: 'd2', createdAt: ago(200) },
+      { id: 'n6', kind: 'answered', actorId: 'u_grace', targetUserId: 'u_abena', postId: 'pr2', createdAt: ago(90) },
       { id: 'n3', kind: 'follow', actorId: 'u_grace', targetUserId: 'u_abena', createdAt: ago(900) },
       { id: 'n4', kind: 'reply', actorId: 'u_nikolai', targetUserId: 'u_abena', postId: 'q2r1', createdAt: ago(1450) },
       { id: 'n5', kind: 'reply', actorId: 'u_kofi', targetUserId: 'u_abena', postId: 'q2r2', createdAt: ago(1400) },
     ],
     lastSeenNotifications: {},
     reports: [],
+    moments: sampleMoments(Object.fromEntries(users.map((u) => [u.id, u]))),
     theme: 'system',
     ...sampleCircles(),
   };
@@ -79,3 +85,16 @@ export const VERSE_SUGGESTIONS = [
   'Matthew 11:28-30',
   'Lamentations 3:22-23',
 ];
+
+/** Today's Verse of the Day replies from the sample members, so the screen isn't empty on first open. */
+export function sampleMoments(present: Record<string, User>): Moment[] {
+  const date = localDate();
+  const at = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+  const lines: [string, string, number][] = [
+    ['u_nikolai', 'Read it three times before Matins. The last few words stayed with me all morning.', 40],
+    ['u_grace', 'Needed this one today. Praying it on the bus, slowly, one line at a time.', 75],
+    ['u_kofi', 'Wrote it on a card for the fridge so the children see it at breakfast.', 130],
+    ['u_maria', 'Honestly, I don’t have an answer yet. Sitting with the question tonight.', 200],
+  ];
+  return lines.filter(([id]) => present[id]).map(([authorId, text, m], i) => ({ id: `m_seed${i}`, authorId, date, text, createdAt: at(m) }));
+}
