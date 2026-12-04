@@ -2946,7 +2946,10 @@ a.user-name:hover {
 .slb-row {
   position: relative;
 }
+/* The gliding hover highlight between sidebar items is switched off: moving across the
+   menu read as a shadow following the cursor. The current page keeps its own highlight. */
 .slb-pill-wrap {
+  display: none;
   pointer-events: none;
   position: absolute;
   inset-block: 0;
@@ -3077,6 +3080,24 @@ a.user-name:hover {
 }
 .sb-account .account-text {
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sb-me {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.sb-me .sb-account {
+  flex: 1;
+}
+.sb-me .account-text {
+  min-width: 0;
+}
+/* In the icon rail there's no room beside the avatar, so Log out sits under it. */
+.asb[data-state='collapsed'] .sb-me {
+  flex-direction: column;
 }
 .asb[data-state='collapsed'] .sb-account {
   align-self: center;

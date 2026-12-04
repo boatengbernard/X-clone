@@ -204,11 +204,6 @@ function SidebarBody({ nav, active, onShare }: { nav: NavItem[]; active: string;
                 ))}
               </AnimatedSidebarMenuSub>
             </AnimatedSidebarMenuItem>
-            <AnimatedSidebarMenuItem key="logout">
-              <AnimatedSidebarMenuButton icon={<LogoutIcon width={24} height={24} />} onSelect={() => dispatch({ type: 'logout' })}>
-                Log out
-              </AnimatedSidebarMenuButton>
-            </AnimatedSidebarMenuItem>
           </AnimatedSidebarMenu>
         </AnimatedSidebarGroup>
       </AnimatedSidebarContent>
@@ -226,13 +221,19 @@ function SidebarBody({ nav, active, onShare }: { nav: NavItem[]; active: string;
           <span className="sb-share-plus" aria-hidden="true">+</span>
           <span className="sb-share-label">Share</span>
         </button>
-        <a href={`#/${me.handle}`} className="sb-account" aria-label={collapsed ? `${me.name}, your profile` : undefined} onClick={() => setOpenMobile(false)}>
-          <Avatar user={me} link={false} />
-          <div className="account-text">
-            <strong>{me.name}</strong>
-            <span className="muted small">@{me.handle}</span>
-          </div>
-        </a>
+        {/* Your account, with Log out right beside your name. */}
+        <div className="sb-me">
+          <a href={`#/${me.handle}`} className="sb-account" aria-label={collapsed ? `${me.name}, your profile` : undefined} onClick={() => setOpenMobile(false)}>
+            <Avatar user={me} link={false} />
+            <div className="account-text">
+              <strong>{me.name}</strong>
+              <span className="muted small">@{me.handle}</span>
+            </div>
+          </a>
+          <button type="button" className="asb-trigger sb-logout" aria-label="Log out" title="Log out" onClick={() => dispatch({ type: 'logout' })}>
+            <LogoutIcon width={20} height={20} />
+          </button>
+        </div>
       </AnimatedSidebarFooter>
     </>
   );
